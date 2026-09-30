@@ -11,8 +11,7 @@ import { whatsappUrl } from "@/lib/whatsapp"
 import {
   IdleScreen,
   LoadingScreen,
-  NfcCard,
-  NfcWaves,
+  NfcSign,
   Phone,
   ReviewScreen,
   SectionHeading,
@@ -20,7 +19,7 @@ import {
 } from "./nfc-visuals"
 
 const demoSteps = [
-  "El teléfono está separado de la tarjeta",
+  "El teléfono está separado del cartel",
   "El cliente acerca su celular",
   "Se detecta la conexión NFC",
   "La pantalla cambia automáticamente",
@@ -107,10 +106,9 @@ export function NfcDemo() {
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] rounded-full blur-[90px]"
               style={{ background: "rgba(47,156,255,0.18)" }}
             />
-            <div className="absolute left-0 bottom-6 w-[240px] sm:w-[300px]">
-              <div className="relative" style={{ transform: "perspective(1100px) rotateX(24deg) rotateZ(-6deg)" }}>
-                <NfcCard />
-                <NfcWaves active={phase === 2} className="inset-0" />
+            <div className="absolute left-0 sm:left-2 bottom-8 w-[155px] sm:w-[220px]">
+              <div style={{ transform: "perspective(1000px) rotateY(16deg)" }}>
+                <NfcSign waves={phase === 2} />
               </div>
             </div>
 
@@ -120,11 +118,11 @@ export function NfcDemo() {
               animate={
                 phase === 0
                   ? { x: 60, y: -10, rotate: 8, opacity: 1 }
-                  : { x: -10, y: 36, rotate: -3, opacity: 1 }
+                  : { x: -30, y: 36, rotate: -3, opacity: 1 }
               }
               transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Phone>
+              <Phone className="scale-[0.8] origin-top-right sm:scale-100">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={screenKey}
@@ -219,10 +217,8 @@ export function NfcFinalCta() {
             className="absolute inset-x-0 top-0 h-px"
             style={{ background: "linear-gradient(90deg, transparent, rgba(47,156,255,0.6), transparent)" }}
           />
-          <div className="mx-auto w-[150px] mb-10 animate-float">
-            <div style={{ transform: "perspective(800px) rotateX(16deg) rotateZ(-5deg)" }}>
-              <NfcCard compact />
-            </div>
+          <div className="mx-auto w-[120px] mb-10 animate-float">
+            <NfcSign compact />
           </div>
 
           <SectionHeading

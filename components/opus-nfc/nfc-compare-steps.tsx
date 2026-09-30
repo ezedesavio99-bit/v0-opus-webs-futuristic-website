@@ -3,7 +3,7 @@
 import { motion, useInView, useReducedMotion } from "framer-motion"
 import { useRef } from "react"
 import { X, Check, Store } from "lucide-react"
-import { IdleScreen, NfcCard, NfcWaves, Phone, ReviewScreen, SectionHeading, usePhaseSequence } from "./nfc-visuals"
+import { IdleScreen, NfcSign, Phone, ReviewScreen, SectionHeading, usePhaseSequence } from "./nfc-visuals"
 
 const traditional = [
   "“Buscá nuestro negocio en Google”",
@@ -112,13 +112,13 @@ export function NfcComparison() {
 
 function StepPlace() {
   return (
-    <div className="relative h-full flex items-end justify-center pb-6">
+    <div className="relative h-full">
       <div className="absolute bottom-6 left-6 right-6 h-3 rounded-full bg-[var(--gray-200)]" />
       <div className="absolute top-6 left-6 flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <Store className="w-4 h-4" /> Mostrador
       </div>
-      <div className="relative w-[150px] mb-3" style={{ transform: "perspective(700px) rotateX(18deg)" }}>
-        <NfcCard compact />
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-[34px] w-[118px]">
+        <NfcSign compact />
       </div>
     </div>
   )
@@ -128,14 +128,13 @@ function StepTap({ active, reduced }: { active: boolean; reduced: boolean | null
   const phase = usePhaseSequence([400, 1200], active, reduced)
   return (
     <div className="relative h-full overflow-hidden">
-      <div className="absolute left-[12%] bottom-7 w-[130px]">
-        <NfcCard compact />
-        <NfcWaves active={phase >= 2} className="inset-0" />
+      <div className="absolute left-[14%] bottom-6 w-[110px]">
+        <NfcSign compact waves={phase >= 2} />
       </div>
       <motion.div
         className="absolute right-[8%] top-0"
         initial={{ x: 30, y: -10, opacity: 0 }}
-        animate={active ? (phase >= 1 ? { x: -85, y: 22, opacity: 1 } : { x: 30, y: -10, opacity: 1 }) : {}}
+        animate={active ? (phase >= 1 ? { x: -92, y: 22, opacity: 1 } : { x: 30, y: -10, opacity: 1 }) : {}}
         transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="scale-[0.6] origin-top-right">

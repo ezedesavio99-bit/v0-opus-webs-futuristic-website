@@ -5,46 +5,90 @@ import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useState } from "react"
 import { Nfc, Smartphone, MapPin, Star, Check } from "lucide-react"
 
-export function NfcCard({ className = "", compact = false }: { className?: string; compact?: boolean }) {
+/** Countertop NFC sign: portrait acrylic panel on a small stand. */
+export function NfcSign({
+  className = "",
+  compact = false,
+  waves = false,
+}: {
+  className?: string
+  compact?: boolean
+  waves?: boolean
+}) {
   return (
-    <div
-      className={`relative aspect-[1.586/1] rounded-2xl overflow-hidden border border-white/10 ${className}`}
-      style={{
-        background: "linear-gradient(135deg, #1b1b1f 0%, #0d0d0f 55%, #16161a 100%)",
-        boxShadow:
-          "0 30px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 1px 0 rgba(255,255,255,0.08) inset",
-      }}
-    >
+    <div className={`relative ${className}`}>
       <div
-        className="absolute inset-0 opacity-60"
+        className="relative aspect-[3/4] rounded-t-[22px] rounded-b-[6px] overflow-hidden border border-white/10"
         style={{
-          background: "linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.07) 45%, transparent 60%)",
+          background: "linear-gradient(160deg, #1d1d22 0%, #0d0d0f 55%, #15151a 100%)",
+          boxShadow:
+            "0 30px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 1px 0 rgba(255,255,255,0.1) inset",
         }}
-      />
-      <div
-        className="absolute -top-1/2 -right-1/4 w-3/4 h-full rounded-full blur-3xl"
-        style={{ background: "rgba(47,156,255,0.14)" }}
-      />
-      <div className={`relative h-full flex flex-col justify-between ${compact ? "p-3" : "p-5"}`}>
-        <div className="flex items-center justify-between">
-          <span className={`font-display font-bold text-white tracking-tight ${compact ? "text-xs" : "text-base"}`}>
+      >
+        <div
+          className="absolute inset-0 opacity-70"
+          style={{ background: "linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.08) 40%, transparent 55%)" }}
+        />
+        <div
+          className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-full h-2/3 rounded-full blur-3xl"
+          style={{ background: "rgba(47,156,255,0.16)" }}
+        />
+        <div
+          className={`relative h-full flex flex-col items-center justify-between text-center ${
+            compact ? "px-2 pt-2.5 pb-2" : "px-3 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-4"
+          }`}
+        >
+          <span className={`font-display font-bold text-white tracking-tight ${compact ? "text-[9px]" : "text-sm"}`}>
             Opus<span style={{ color: "var(--accent)" }}> NFC</span>
           </span>
-          <span className={`rounded-md border border-white/15 bg-gradient-to-br from-white/20 to-white/5 ${compact ? "w-5 h-4" : "w-8 h-6"}`} />
-        </div>
-        <div className="flex items-center justify-center">
+
+          <div className={`flex flex-col items-center ${compact ? "gap-1" : "gap-2 sm:gap-3"}`}>
+            <div
+              className={`rounded-full flex items-center justify-center border border-white/10 ${
+                compact ? "w-8 h-8" : "w-11 h-11 sm:w-16 sm:h-16"
+              }`}
+              style={{ background: "rgba(47,156,255,0.12)", boxShadow: "0 0 30px rgba(47,156,255,0.25)" }}
+            >
+              <Nfc className={compact ? "w-4 h-4" : "w-6 h-6 sm:w-8 sm:h-8"} style={{ color: "var(--accent)" }} />
+            </div>
+            <p
+              className={`font-display font-bold text-white leading-tight text-balance ${
+                compact ? "text-[10px]" : "text-sm sm:text-xl"
+              }`}
+            >
+              ¡Gracias por tu opinión!
+            </p>
+            <div className="flex gap-0.5">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Star
+                  key={i}
+                  className={compact ? "w-2 h-2" : "w-2.5 h-2.5 sm:w-3.5 sm:h-3.5"}
+                  style={{ color: "#f5b400", fill: "#f5b400" }}
+                />
+              ))}
+            </div>
+          </div>
+
           <div
-            className={`relative rounded-full flex items-center justify-center border border-white/10 ${compact ? "w-8 h-8" : "w-14 h-14"}`}
-            style={{ background: "rgba(47,156,255,0.1)" }}
+            className={`flex items-center gap-1 rounded-full border border-white/10 bg-white/5 text-white/70 ${
+              compact ? "px-1.5 py-0.5 text-[7px]" : "px-2 py-1 text-[9px] sm:px-3 sm:py-1.5 sm:text-[11px]"
+            }`}
           >
-            <Nfc className={compact ? "w-4 h-4" : "w-7 h-7"} style={{ color: "var(--accent)" }} />
+            <Smartphone className={compact ? "w-2 h-2" : "w-2.5 h-2.5 sm:w-3.5 sm:h-3.5"} />
+            <span className="font-medium">Acercá tu celular</span>
           </div>
         </div>
-        <div className={`flex items-center gap-1.5 text-white/60 ${compact ? "text-[8px]" : "text-[11px]"}`}>
-          <Smartphone className={compact ? "w-2.5 h-2.5" : "w-3.5 h-3.5"} />
-          <span className="font-medium tracking-wide">Acercá tu celular</span>
-        </div>
       </div>
+
+      <div
+        className={`relative left-1/2 -translate-x-1/2 w-[118%] rounded-b-xl rounded-t-[3px] ${compact ? "h-2" : "h-3.5"}`}
+        style={{
+          background: "linear-gradient(180deg, #4a4a52 0%, #1c1c21 60%, #111114 100%)",
+          boxShadow: "0 14px 24px -10px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.15) inset",
+        }}
+      />
+
+      <NfcWaves active={waves} className="inset-x-0 top-0 aspect-[3/4]" />
     </div>
   )
 }
@@ -108,7 +152,7 @@ export function IdleScreen() {
       <div className="mt-6 w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "var(--accent-soft-strong)" }}>
         <Nfc className="w-6 h-6" style={{ color: "var(--accent)" }} />
       </div>
-      <p className="text-[11px] text-[var(--text-muted)] leading-snug">Acercá tu celular a la tarjeta</p>
+      <p className="text-[11px] text-[var(--text-muted)] leading-snug">Acercá tu celular al cartel</p>
     </div>
   )
 }
@@ -177,7 +221,7 @@ export function ReviewScreen({ stage }: { stage: ReviewStage }) {
             >
               <Check className="w-7 h-7 text-white" strokeWidth={3} />
             </motion.div>
-            <p className="font-display font-bold text-sm text-[var(--ink)]">¡Gracias por tu reseña!</p>
+            <p className="font-display font-bold text-sm text-[var(--ink)]">¡Gracias por tu opinión!</p>
             <p className="text-[10px] text-[var(--text-muted)]">Tu opinión ayuda a otros clientes.</p>
           </motion.div>
         )}

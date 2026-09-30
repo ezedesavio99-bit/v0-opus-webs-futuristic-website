@@ -6,7 +6,7 @@ import { ArrowDown, Nfc } from "lucide-react"
 import { Button } from "../ui-premium/button"
 import { MagneticButton } from "../magnetic-button"
 import { DarkShaderBackground } from "../dark-shader-background"
-import { IdleScreen, LoadingScreen, NfcCard, NfcWaves, Phone, ReviewScreen, usePhaseSequence } from "./nfc-visuals"
+import { IdleScreen, LoadingScreen, NfcSign, Phone, ReviewScreen, usePhaseSequence } from "./nfc-visuals"
 
 export function NfcHero() {
   const ref = useRef(null)
@@ -67,11 +67,10 @@ export function NfcHero() {
               initial={{ opacity: 0, y: 30 }}
               animate={visualInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.8 }}
-              className="absolute left-0 bottom-4 w-[250px] sm:w-[300px]"
+              className="absolute left-0 sm:left-2 bottom-6 w-[155px] sm:w-[220px]"
             >
-              <div className="relative" style={{ transform: "perspective(1100px) rotateX(24deg) rotateZ(-7deg)" }}>
-                <NfcCard />
-                <NfcWaves active={phase >= 2 && phase < 4} className="inset-0" />
+              <div style={{ transform: "perspective(1000px) rotateY(16deg)" }}>
+                <NfcSign waves={phase >= 2 && phase < 4} />
               </div>
             </motion.div>
 
@@ -83,11 +82,11 @@ export function NfcHero() {
                   ? {}
                   : phase === 0
                     ? { opacity: 1, x: 70, y: -40, rotate: 10 }
-                    : { opacity: 1, x: 0, y: 16, rotate: -4 }
+                    : { opacity: 1, x: -24, y: 16, rotate: -4 }
               }
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Phone>
+              <Phone className="scale-[0.8] origin-top-right sm:scale-100">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={phase < 3 ? "idle" : phase === 3 ? "loading" : "review"}
