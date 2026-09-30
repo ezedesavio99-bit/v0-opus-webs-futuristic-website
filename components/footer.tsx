@@ -7,6 +7,7 @@ import { whatsappUrl } from "@/lib/whatsapp"
 
 const footerNav = [
   { href: "/", label: "Inicio" },
+  { href: "/opus-nfc", label: "Opus NFC" },
   { href: "/rubros", label: "Rubros" },
   { href: "/proceso", label: "Proceso" },
   { href: "/portfolio", label: "Portfolio" },

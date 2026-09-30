@@ -10,6 +10,7 @@ import { Button } from "./ui-premium/button"
 const navLinks = [
   { href: "/", label: "Inicio" },
   { href: "/#foodsystem", label: "FoodSystem" },
+  { href: "/opus-nfc", label: "Opus NFC" },
   { href: "/rubros", label: "Rubros" },
   { href: "/proceso", label: "Proceso" },
   { href: "/portfolio", label: "Portfolio" },
@@ -22,19 +23,18 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
-  // Only the home page opens on a dark, full-bleed hero — every other page
-  // starts on a light section, so the header should read as "scrolled"
-  // (light glass, dark text) from the very first frame there.
-  const isHome = pathname === "/"
-  const light = isScrolled || !isHome
+  // Pages that open on a dark full-bleed hero get a transparent header until scroll;
+  // the rest start on a light section, so the header is light from the first frame.
+  const darkTop = pathname === "/" || pathname === "/opus-nfc"
+  const light = isScrolled || !darkTop
 
   useEffect(() => {
-    if (!isHome) return
+    if (!darkTop) return
     const handleScroll = () => setIsScrolled(window.scrollY > 40)
     handleScroll()
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
-  }, [isHome])
+  }, [darkTop])
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
@@ -57,12 +57,12 @@ export function Header() {
             />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                className={`px-2.5 xl:px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                   light
                     ? "text-[var(--text-muted)] hover:text-[var(--ink)] hover:bg-[var(--gray-100)]"
                     : "text-white/75 hover:text-white hover:bg-white/10"
@@ -74,7 +74,7 @@ export function Header() {
           </nav>
 
           <div className="hidden lg:block">
-            <Button href="/faq" variant={light ? "primary" : "dark"} size="md">
+            <Button href="/faq" variant={light ? "primary" : "dark"} size="md" className="whitespace-nowrap">
               Quiero mi web
             </Button>
           </div>

@@ -21,7 +21,7 @@ export function NfcHero() {
     <section
       id="opus-nfc"
       ref={ref}
-      className="relative pt-24 pb-24 md:pt-32 md:pb-32 overflow-hidden scroll-mt-20"
+      className="relative pt-36 pb-24 md:pt-44 md:pb-32 overflow-hidden"
       style={{ background: "var(--ink)" }}
     >
       <DarkShaderBackground scrimOpacity={0.68} />

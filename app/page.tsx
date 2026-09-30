@@ -10,7 +10,6 @@ import { TestimonialsSection } from "@/components/testimonials-section"
 import { ComparisonSection } from "@/components/comparison-section"
 import { FoodSystemSection } from "@/components/foodsystem-section"
 import { ContactSection } from "@/components/contact-section"
-import { OpusNfcSection } from "@/components/opus-nfc-section"
 import { Footer } from "@/components/footer"
 
 export default function HomePage() {
@@ -26,7 +25,6 @@ export default function HomePage() {
       <PortfolioTeaserSection />
       <TestimonialsSection />
       <ComparisonSection />
-      <OpusNfcSection />
       <ContactSection />
       <FoodSystemSection />
       <Footer />
