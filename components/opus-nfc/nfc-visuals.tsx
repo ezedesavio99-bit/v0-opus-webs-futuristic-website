@@ -289,14 +289,14 @@ export function SectionHeading({
         </span>
       )}
       <h3
-        className={`font-display font-bold text-3xl md:text-4xl lg:text-5xl mt-4 leading-[1.1] text-balance ${
+        className={`font-display font-bold text-[28px] md:text-4xl lg:text-5xl mt-3 md:mt-4 leading-[1.1] text-balance ${
           dark ? "text-white" : "text-[var(--ink)]"
         }`}
       >
         {title}
       </h3>
       {description && (
-        <p className={`mt-5 text-lg leading-relaxed ${dark ? "text-[var(--text-on-dark-muted)]" : "text-[var(--text-muted)]"}`}>
+        <p className={`mt-3 md:mt-5 text-base md:text-lg leading-relaxed ${dark ? "text-[var(--text-on-dark-muted)]" : "text-[var(--text-muted)]"}`}>
           {description}
         </p>
       )}

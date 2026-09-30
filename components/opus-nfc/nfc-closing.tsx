@@ -42,7 +42,12 @@ export function NfcDemo() {
   const reviewStage = phase >= 6 ? "done" : phase === 5 ? "rating" : "profile"
 
   return (
-    <section ref={ref} className="relative py-24 md:py-32 overflow-hidden" style={{ background: "var(--ink)" }}>
+    <section
+      id="nfc-demo"
+      ref={ref}
+      className="relative py-16 md:py-32 overflow-hidden scroll-mt-20"
+      style={{ background: "var(--ink)" }}
+    >
       <DarkShaderBackground scrimOpacity={0.74} />
       <div className="container mx-auto px-4 relative z-10">
         <motion.div
@@ -58,21 +63,21 @@ export function NfcDemo() {
           />
         </motion.div>
 
-        <div className="mt-16 grid lg:grid-cols-[1fr_1.1fr] gap-12 items-center max-w-5xl mx-auto">
-          <ol className="order-2 lg:order-1 space-y-2">
+        <div className="mt-8 md:mt-16 grid lg:grid-cols-[1fr_1.1fr] gap-6 md:gap-12 items-center max-w-5xl mx-auto">
+          <ol className="order-2 lg:order-1 grid grid-cols-2 lg:grid-cols-1 gap-1.5 lg:gap-2">
             {demoSteps.map((s, i) => {
               const state = phase > i ? "done" : phase === i ? "current" : "todo"
               return (
                 <li
                   key={s}
-                  className={`flex items-center gap-4 rounded-xl px-4 py-3 border transition-all duration-500 ${
+                  className={`flex items-center gap-2 lg:gap-4 rounded-xl px-2.5 py-2 lg:px-4 lg:py-3 border transition-all duration-500 ${
                     state === "current"
                       ? "bg-white/[0.06] border-white/15"
                       : "border-transparent"
                   }`}
                 >
                   <span
-                    className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-semibold transition-colors duration-500 ${
+                    className={`w-5 h-5 lg:w-7 lg:h-7 shrink-0 rounded-full flex items-center justify-center text-[10px] lg:text-xs font-semibold transition-colors duration-500 ${
                       state === "todo" ? "bg-white/5 text-white/40" : "text-white"
                     }`}
                     style={state !== "todo" ? { background: "var(--accent)" } : undefined}
@@ -80,7 +85,7 @@ export function NfcDemo() {
                     {i + 1}
                   </span>
                   <span
-                    className={`text-sm md:text-base transition-colors duration-500 ${
+                    className={`text-xs lg:text-base leading-snug transition-colors duration-500 ${
                       state === "todo" ? "text-white/40" : "text-white"
                     }`}
                   >
@@ -89,7 +94,7 @@ export function NfcDemo() {
                 </li>
               )
             })}
-            <li className="pt-4 pl-4">
+            <li className="col-span-2 lg:col-span-1 pt-2 lg:pt-4 pl-2.5 lg:pl-4">
               <button
                 onClick={() => setRunId((r) => r + 1)}
                 disabled={!reduced && phase < demoSteps.length - 1}
@@ -101,7 +106,7 @@ export function NfcDemo() {
             </li>
           </ol>
 
-          <div ref={visualRef} className="order-1 lg:order-2 relative h-[470px] sm:h-[520px] max-w-[460px] w-full mx-auto">
+          <div ref={visualRef} className="order-1 lg:order-2 relative h-[380px] sm:h-[520px] max-w-[460px] w-full mx-auto">
             <div
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] rounded-full blur-[90px]"
               style={{ background: "rgba(47,156,255,0.18)" }}
@@ -145,7 +150,7 @@ export function NfcDemo() {
             </motion.div>
           </div>
         </div>
-        <p className="mt-10 text-center text-xs text-white/40">
+        <p className="mt-6 md:mt-10 text-center text-xs text-white/40">
           Interfaz ilustrativa. La pantalla real depende del destino configurado.
         </p>
       </div>
@@ -158,9 +163,9 @@ export function NfcTrust() {
   const isInView = useInView(ref, { once: true, margin: "-100px" })
 
   return (
-    <section ref={ref} className="relative py-28 md:py-40 bg-white">
+    <section ref={ref} className="relative py-16 md:py-40 bg-white">
       <div className="container mx-auto px-4 text-center max-w-4xl">
-        <div className="flex justify-center gap-2 mb-10" aria-hidden>
+        <div className="flex justify-center gap-2 mb-6 md:mb-10" aria-hidden>
           {[0, 1, 2, 3, 4].map((i) => (
             <motion.span
               key={i}
@@ -168,7 +173,7 @@ export function NfcTrust() {
               animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
               transition={{ duration: 0.45, delay: 0.3 + i * 0.18, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Star className="w-7 h-7" style={{ color: "#f5b400", fill: "#f5b400" }} />
+              <Star className="w-6 h-6 md:w-7 md:h-7" style={{ color: "#f5b400", fill: "#f5b400" }} />
             </motion.span>
           ))}
         </div>
@@ -176,7 +181,7 @@ export function NfcTrust() {
           initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7 }}
-          className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-[var(--ink)] leading-[1.08] tracking-tight text-balance"
+          className="font-display font-bold text-3xl md:text-5xl lg:text-6xl text-[var(--ink)] leading-[1.08] tracking-tight text-balance"
         >
           No se trata de pedir más. <span style={{ color: "var(--accent)" }}>Se trata de hacerlo más fácil.</span>
         </motion.h3>
@@ -184,7 +189,7 @@ export function NfcTrust() {
           initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, delay: 0.2 }}
-          className="mt-8 text-lg md:text-xl text-[var(--text-muted)] leading-relaxed max-w-2xl mx-auto"
+          className="mt-5 md:mt-8 text-base md:text-xl text-[var(--text-muted)] leading-relaxed max-w-2xl mx-auto"
         >
           Tus clientes ya tuvieron una experiencia con tu negocio. Opus NFC simplemente elimina los pasos innecesarios
           para que puedan compartirla.
@@ -202,7 +207,7 @@ export function NfcFinalCta() {
     <section
       id="nfc-contacto"
       ref={ref}
-      className="relative py-24 md:py-32 overflow-hidden scroll-mt-20"
+      className="relative py-12 md:py-32 overflow-hidden scroll-mt-20"
       style={{ background: "var(--ink)" }}
     >
       <DarkShaderBackground scrimOpacity={0.6} />
@@ -211,13 +216,13 @@ export function NfcFinalCta() {
           initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7 }}
-          className="relative max-w-4xl mx-auto text-center rounded-[32px] border border-white/10 bg-white/[0.03] backdrop-blur-sm px-6 py-14 md:px-14 md:py-20"
+          className="relative max-w-4xl mx-auto text-center rounded-[28px] md:rounded-[32px] border border-white/10 bg-white/[0.03] backdrop-blur-sm px-5 py-9 md:px-14 md:py-20"
         >
           <div
             className="absolute inset-x-0 top-0 h-px"
             style={{ background: "linear-gradient(90deg, transparent, rgba(47,156,255,0.6), transparent)" }}
           />
-          <div className="mx-auto w-[120px] mb-10 animate-float">
+          <div className="mx-auto w-[100px] md:w-[120px] mb-6 md:mb-10 animate-float">
             <NfcSign compact />
           </div>
 
@@ -227,7 +232,7 @@ export function NfcFinalCta() {
             description="Dale a tus clientes una forma rápida y sencilla de conectar con tu negocio."
           />
 
-          <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+          <div className="mt-7 md:mt-10 flex flex-col sm:flex-row justify-center gap-3 md:gap-4">
             <MagneticButton>
               <Button
                 href={whatsappUrl("Hola! Quiero mi Opus NFC para mi negocio.")}
@@ -251,7 +256,7 @@ export function NfcFinalCta() {
             </MagneticButton>
           </div>
 
-          <p className="mt-8 text-sm text-[var(--text-on-dark-muted)]">
+          <p className="mt-6 md:mt-8 text-xs md:text-sm text-[var(--text-on-dark-muted)]">
             Personalizado para tu negocio · Fácil de usar · Sin complicaciones
           </p>
         </motion.div>

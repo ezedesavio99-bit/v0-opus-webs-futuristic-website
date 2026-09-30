@@ -10,13 +10,6 @@ import {
   Globe,
   BookOpen,
   Link2,
-  Zap,
-  Smartphone,
-  Link2Off,
-  Brain,
-  Store,
-  Palette,
-  Repeat,
   Coffee,
   UtensilsCrossed,
   Scissors,
@@ -203,7 +196,7 @@ export function NfcDestinations() {
   const current = destinations.find((d) => d.id === active) ?? destinations[0]
 
   return (
-    <section ref={ref} className="relative py-24 md:py-32 overflow-hidden" style={{ background: "var(--ink)" }}>
+    <section ref={ref} className="relative py-16 md:py-32 overflow-hidden" style={{ background: "var(--ink)" }}>
       <div
         className="absolute left-1/2 top-0 -translate-x-1/2 w-[900px] h-[400px] rounded-full blur-[140px]"
         style={{ background: "rgba(47,156,255,0.12)" }}
@@ -233,7 +226,7 @@ export function NfcDestinations() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="mt-12 -mx-4 px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-8 md:mt-12 -mx-4 px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <div role="tablist" className="flex md:justify-center gap-2 w-max md:w-auto mx-auto">
             {destinations.map((d) => {
@@ -244,7 +237,7 @@ export function NfcDestinations() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActive(d.id)}
-                  className={`relative shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold transition-colors ${
+                  className={`relative shrink-0 inline-flex items-center gap-2 px-4 md:px-5 py-2.5 md:py-3 rounded-full text-sm font-semibold transition-colors ${
                     selected ? "text-[var(--ink)]" : "text-white/70 hover:text-white border border-white/10 hover:border-white/25"
                   }`}
                 >
@@ -263,8 +256,8 @@ export function NfcDestinations() {
           </div>
         </motion.div>
 
-        <div className="mt-14 grid md:grid-cols-2 gap-12 items-center max-w-4xl mx-auto">
-          <div className="order-2 md:order-1 min-h-[160px]">
+        <div className="mt-8 md:mt-14 grid grid-cols-[1fr_auto] md:grid-cols-2 gap-5 md:gap-12 items-center max-w-4xl mx-auto">
+          <div className="md:min-h-[160px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.id}
@@ -272,22 +265,26 @@ export function NfcDestinations() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
-                className="text-center md:text-left"
               >
                 <div
-                  className="inline-flex w-12 h-12 rounded-2xl items-center justify-center border border-white/10"
+                  className="inline-flex w-10 h-10 md:w-12 md:h-12 rounded-2xl items-center justify-center border border-white/10"
                   style={{ background: `${current.color}22` }}
                 >
-                  <current.icon className="w-6 h-6" style={{ color: current.color === "#0a0a0b" ? "#fff" : current.color }} />
+                  <current.icon
+                    className="w-5 h-5 md:w-6 md:h-6"
+                    style={{ color: current.color === "#0a0a0b" ? "#fff" : current.color }}
+                  />
                 </div>
-                <h4 className="mt-5 font-display font-bold text-3xl text-white">{current.label}</h4>
-                <p className="mt-3 text-lg text-[var(--text-on-dark-muted)] leading-relaxed">{current.text}</p>
+                <h4 className="mt-3 md:mt-5 font-display font-bold text-xl md:text-3xl text-white">{current.label}</h4>
+                <p className="mt-2 md:mt-3 text-sm md:text-lg text-[var(--text-on-dark-muted)] leading-relaxed">
+                  {current.text}
+                </p>
               </motion.div>
             </AnimatePresence>
           </div>
 
-          <div className="order-1 md:order-2 flex justify-center">
-            <Phone>
+          <div className="flex justify-start md:justify-center w-[140px] h-[288px] md:w-auto md:h-auto">
+            <Phone className="scale-[0.7] origin-top-left md:scale-100 shrink-0">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={current.id}
@@ -302,52 +299,6 @@ export function NfcDestinations() {
               </AnimatePresence>
             </Phone>
           </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-const benefits = [
-  { icon: Zap, title: "Rapidez", text: "El cliente puede acceder al enlace en segundos." },
-  { icon: Smartphone, title: "Sin apps", text: "No hace falta instalar una aplicación específica para utilizar NFC." },
-  { icon: Link2Off, title: "Sin links complicados", text: "No necesitás estar pasando URLs largas por WhatsApp." },
-  { icon: Star, title: "Más oportunidades de reseñas", text: "Facilitá el acceso al lugar donde tus clientes pueden dejar su opinión." },
-  { icon: Brain, title: "Menos fricción", text: "Cuantos menos pasos tenga que realizar una persona, más simple es completar una acción." },
-  { icon: Store, title: "Ideal para negocios físicos", text: "Colocalo en mostradores, mesas, recepciones, cajas, vidrieras o puntos estratégicos." },
-  { icon: Palette, title: "Personalizable", text: "El diseño puede adaptarse a la identidad visual de cada negocio." },
-  { icon: Repeat, title: "Versátil", text: "Puede utilizarse para Google, WhatsApp, Instagram, web, menú digital y otros destinos." },
-]
-
-export function NfcBenefits() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
-
-  return (
-    <section ref={ref} className="relative py-24 md:py-32 bg-white">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <SectionHeading eyebrow="Beneficios" title="Diseñado para hacerle la vida más fácil a tu negocio." />
-        </motion.div>
-
-        <div className="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--border-light)] rounded-3xl overflow-hidden border border-[var(--border-light)] max-w-6xl mx-auto">
-          {benefits.map((b, i) => (
-            <motion.div
-              key={b.title}
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.5, delay: 0.1 + i * 0.06 }}
-              className="group relative bg-white p-7 hover:bg-[var(--surface)] transition-colors"
-            >
-              <b.icon className="w-6 h-6 transition-transform duration-300 group-hover:-translate-y-0.5" style={{ color: "var(--accent)" }} />
-              <h4 className="mt-5 font-display font-semibold text-[var(--ink)]">{b.title}</h4>
-              <p className="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">{b.text}</p>
-            </motion.div>
-          ))}
         </div>
       </div>
     </section>
@@ -372,7 +323,7 @@ export function NfcBusinesses() {
   const isInView = useInView(ref, { once: true, margin: "-80px" })
 
   return (
-    <section ref={ref} className="relative py-24 md:py-28 bg-[var(--surface)] border-y border-[var(--border-light)]">
+    <section ref={ref} className="relative py-16 md:py-28 bg-[var(--surface)] border-y border-[var(--border-light)]">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -382,19 +333,19 @@ export function NfcBusinesses() {
           <SectionHeading eyebrow="Para cualquier negocio" title="Pensado para cualquier negocio" />
         </motion.div>
 
-        <div className="mt-14 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 max-w-5xl mx-auto">
+        <div className="mt-8 md:mt-14 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 md:gap-3 max-w-5xl mx-auto">
           {businesses.map((b, i) => (
             <motion.div
               key={b.label}
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
               transition={{ duration: 0.45, delay: 0.15 + i * 0.07 }}
-              className="group flex flex-col items-center gap-3 rounded-2xl bg-white border border-[var(--border-light)] py-6 px-3 hover:border-[var(--accent)]/30 hover:-translate-y-1 transition-all duration-300"
+              className="group flex md:flex-col items-center gap-2.5 md:gap-3 rounded-xl md:rounded-2xl bg-white border border-[var(--border-light)] py-2.5 px-3 md:py-6 hover:border-[var(--accent)]/30 hover:-translate-y-1 transition-all duration-300"
             >
-              <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[var(--surface)] group-hover:bg-[var(--accent-soft)] transition-colors">
-                <b.icon className="w-5 h-5 text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors" />
+              <div className="w-8 h-8 md:w-12 md:h-12 shrink-0 rounded-full flex items-center justify-center bg-[var(--surface)] group-hover:bg-[var(--accent-soft)] transition-colors">
+                <b.icon className="w-4 h-4 md:w-5 md:h-5 text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors" />
               </div>
-              <span className="text-sm font-medium text-[var(--ink)] text-center">{b.label}</span>
+              <span className="text-xs md:text-sm font-medium text-[var(--ink)] md:text-center leading-tight">{b.label}</span>
             </motion.div>
           ))}
         </div>
@@ -403,7 +354,7 @@ export function NfcBusinesses() {
           initial={{ opacity: 0, y: 12 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.9 }}
-          className="mt-12 text-center font-display font-semibold text-xl md:text-2xl text-[var(--ink)] text-balance"
+          className="mt-8 md:mt-12 text-center font-display font-semibold text-lg md:text-2xl text-[var(--ink)] text-balance"
         >
           Si tenés clientes, Opus NFC puede ayudarte a conectarlos con tu negocio.
         </motion.p>

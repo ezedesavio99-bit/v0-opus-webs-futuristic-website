@@ -21,13 +21,13 @@ export function NfcHero() {
     <section
       id="opus-nfc"
       ref={ref}
-      className="relative pt-36 pb-24 md:pt-44 md:pb-32 overflow-hidden"
+      className="relative pt-28 pb-12 md:pt-44 md:pb-32 overflow-hidden"
       style={{ background: "var(--ink)" }}
     >
       <DarkShaderBackground scrimOpacity={0.68} />
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="grid lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
+        <div className="grid lg:grid-cols-[1.05fr_1fr] gap-8 md:gap-14 lg:gap-10 items-center">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -37,27 +37,27 @@ export function NfcHero() {
               <Nfc className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
               Nuevo · Opus NFC
             </span>
-            <h2 className="mt-6 font-display font-bold text-4xl md:text-5xl lg:text-6xl text-white leading-[1.05] tracking-tight text-balance">
+            <h2 className="mt-5 md:mt-6 font-display font-bold text-[34px] md:text-5xl lg:text-6xl text-white leading-[1.05] tracking-tight text-balance">
               Convertí cada cliente satisfecho en una <span style={{ color: "var(--accent)" }}>nueva reseña</span>
             </h2>
-            <p className="mt-6 text-lg text-[var(--text-on-dark-muted)] leading-relaxed max-w-xl">
+            <p className="mt-4 md:mt-6 text-base md:text-lg text-[var(--text-on-dark-muted)] leading-relaxed max-w-xl">
               Con Opus NFC, tus clientes pueden acceder a tu perfil de Google y dejar una reseña simplemente acercando su
               celular. Sin buscar tu negocio, sin escribir links y sin complicaciones.
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row gap-4">
+            <div className="mt-7 md:mt-10 flex flex-col sm:flex-row gap-3 md:gap-4">
               <MagneticButton>
                 <Button href="#nfc-contacto" size="lg" className="w-full sm:w-auto">
                   Quiero mi Opus NFC
                 </Button>
               </MagneticButton>
-              <Button href="#nfc-como-funciona" variant="ghost" size="lg" className="w-full sm:w-auto">
+              <Button href="#nfc-demo" variant="ghost" size="lg" className="w-full sm:w-auto">
                 ¿Cómo funciona?
                 <ArrowDown className="w-4 h-4" />
               </Button>
             </div>
           </motion.div>
 
-          <div ref={visualRef} className="relative h-[440px] sm:h-[500px] max-w-[440px] w-full mx-auto">
+          <div ref={visualRef} className="relative h-[370px] sm:h-[500px] max-w-[440px] w-full mx-auto">
             <div
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] rounded-full blur-[90px]"
               style={{ background: "rgba(47,156,255,0.16)" }}
