@@ -5,6 +5,8 @@ import { useRef } from "react"
 import { MagneticButton } from "./magnetic-button"
 import { Button } from "./ui-premium/button"
 import { DarkShaderBackground } from "./dark-shader-background"
+import { WhatsAppIcon } from "./whatsapp-icon"
+import { whatsappUrl } from "@/lib/whatsapp"
 
 export function CTASection() {
   const ref = useRef(null)
@@ -27,11 +29,24 @@ export function CTASection() {
           <p className="text-xl text-[var(--text-on-dark-muted)] mb-10">
             Si querés una web que represente tu nivel, hablemos.
           </p>
-          <MagneticButton>
-            <Button href="#contacto" size="lg">
-              Quiero mi OpusWeb
-            </Button>
-          </MagneticButton>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <MagneticButton>
+              <Button href="#contacto" size="lg" className="w-full sm:w-auto">
+                Quiero mi OpusWeb
+              </Button>
+            </MagneticButton>
+            <MagneticButton>
+              <a
+                href={whatsappUrl("Hola! Quiero una web para mi negocio.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 text-base font-semibold text-white bg-[#25D366] hover:bg-[#1ebe5b] transition-colors"
+              >
+                <WhatsAppIcon className="w-5 h-5" />
+                Comunicarse por WhatsApp
+              </a>
+            </MagneticButton>
+          </div>
         </motion.div>
       </div>
     </section>

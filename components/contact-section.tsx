@@ -6,7 +6,9 @@ import { motion, useInView } from "framer-motion"
 import { useRef, useState } from "react"
 import { MagneticButton } from "./magnetic-button"
 import { Button } from "./ui-premium/button"
-import { Send, MessageCircle, CheckCircle2, AlertCircle } from "lucide-react"
+import { Send, CheckCircle2, AlertCircle } from "lucide-react"
+import { whatsappUrl } from "@/lib/whatsapp"
+import { WhatsAppIcon } from "./whatsapp-icon"
 
 export function ContactSection() {
   const ref = useRef(null)
@@ -177,18 +179,20 @@ export function ContactSection() {
               </MagneticButton>
             </div>
           </form>
+          <p className="mt-6 text-center text-sm text-[var(--text-muted)]">
+            ¿Preferís hablar directo?{" "}
+            <a
+              href={whatsappUrl("Hola! Quiero consultar por una web para mi negocio.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#1a9e4b] hover:text-[#12803a] transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+              Escribinos por WhatsApp
+            </a>
+          </p>
         </motion.div>
       </div>
-
-      <a
-        href="https://wa.me/TUNUMERO"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow z-50"
-        aria-label="Escribinos por WhatsApp"
-      >
-        <MessageCircle className="w-7 h-7 text-white" />
-      </a>
     </section>
   )
 }

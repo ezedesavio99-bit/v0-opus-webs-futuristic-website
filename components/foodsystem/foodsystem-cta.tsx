@@ -4,6 +4,7 @@ import { motion, useInView } from "framer-motion"
 import { useRef } from "react"
 import { Sparkles, MessageCircle } from "lucide-react"
 import { MagneticButton } from "../magnetic-button"
+import { whatsappUrl } from "@/lib/whatsapp"
 
 export function FoodSystemCTA() {
   const ref = useRef(null)
@@ -54,7 +55,7 @@ export function FoodSystemCTA() {
             </MagneticButton>
             <MagneticButton>
               <a
-                href="https://wa.me/TUNUMERO"
+                href={whatsappUrl("Hola! Quiero consultar por FoodSystem.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-10 py-5 rounded-full glass border border-[var(--glow-blue)]/30 text-white font-bold text-lg hover:border-[var(--glow-cyan)]/50 transition-colors"

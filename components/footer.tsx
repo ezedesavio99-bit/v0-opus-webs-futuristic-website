@@ -3,6 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { DarkShaderBackground } from "./dark-shader-background"
+import { whatsappUrl } from "@/lib/whatsapp"
 
 const footerNav = [
   { href: "/", label: "Inicio" },
@@ -40,7 +41,7 @@ const socialLinks = [
     ),
   },
   {
-    href: "https://wa.me/5EVB6PHIGC2WD1",
+    href: whatsappUrl(),
     label: "WhatsApp",
     icon: (
       <svg

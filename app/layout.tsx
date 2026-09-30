@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Inter, Plus_Jakarta_Sans } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { WhatsAppFloat } from "@/components/whatsapp-float"
 import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
@@ -48,6 +49,7 @@ export default function RootLayout({
     <html lang="es" className="scroll-smooth">
       <body className={`${inter.variable} ${plusJakarta.variable} font-sans antialiased`}>
         {children}
+        <WhatsAppFloat />
         <Analytics />
       </body>
     </html>
