@@ -16,9 +16,9 @@ const chips = [
 ]
 
 const mockups = [
-  { src: "/images/cordaro.png", label: "cordaroinmobiliaria.com" },
-  { src: "/images/grupo-ag.png", label: "somosgrupoag.com" },
-  { src: "/images/dellepiane.png", label: "dellepianeobrasdearte.com" },
+  { src: "/images/cordaro.webp", label: "cordaroinmobiliaria.com" },
+  { src: "/images/grupo-ag.webp", label: "somosgrupoag.com" },
+  { src: "/images/dellepiane.webp", label: "dellepianeobrasdearte.com" },
 ]
 
 function BrowserMockup({
@@ -57,11 +57,8 @@ export function HeroSection() {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
+          {/* CSS entrance without fading: the headline is visible before JavaScript loads. */}
+          <div className="animate-in slide-in-from-bottom-6 duration-700">
             <Badge tone="dark" className="mb-6">
               Websites · Software · Automatización
             </Badge>
@@ -99,7 +96,7 @@ export function HeroSection() {
                 </Button>
               </MagneticButton>
             </div>
-          </motion.div>
+          </div>
 
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}

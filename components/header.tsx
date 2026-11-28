@@ -1,5 +1,6 @@
 "use client"
 
+import type React from "react"
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -18,7 +19,8 @@ const navLinks = [
   { href: "/faq", label: "FAQ" },
 ]
 
-export function Header() {
+/** `actions`: page-specific controls (the Opus NFC cart). Without it the header is unchanged. */
+export function Header({ actions }: { actions?: React.ReactNode } = {}) {
   const pathname = usePathname()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -46,10 +48,10 @@ export function Header() {
         >
           <Link href="/" className="flex items-center group">
             <Image
-              src="/logo.png"
+              src="/logo.webp"
               alt="OpusWebs"
-              width={4864}
-              height={1620}
+              width={505}
+              height={168}
               priority
               className={`h-14 w-auto transition-[filter] duration-300 ${
                 light ? "drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" : ""
@@ -73,7 +75,11 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="hidden lg:block">
+          {actions && (
+            <div className={`ml-auto lg:ml-0 ${light ? "text-[var(--ink)]" : "text-white"}`}>{actions}</div>
+          )}
+
+          <div className={actions ? "hidden xl:block" : "hidden lg:block"}>
             <Button href="/faq" variant={light ? "primary" : "dark"} size="md" className="whitespace-nowrap">
               Quiero mi web
             </Button>
