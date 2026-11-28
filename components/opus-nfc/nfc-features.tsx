@@ -1,363 +1,138 @@
 "use client"
 
-import type React from "react"
-import { AnimatePresence, motion, useInView } from "framer-motion"
-import { useRef, useState } from "react"
-import {
-  Star,
-  MessageCircle,
-  Instagram,
-  Globe,
-  BookOpen,
-  Link2,
-  Coffee,
-  UtensilsCrossed,
-  Scissors,
-  Sparkles,
-  Dumbbell,
-  Shirt,
-  Glasses,
-  Hotel,
-  Car,
-  Flower2,
-  MapPin,
-  Send,
-} from "lucide-react"
-import { Phone, SectionHeading } from "./nfc-visuals"
+import { BookOpen, CalendarCheck, Check, Instagram, MessageCircle, ShoppingBag, Star, Wifi } from "lucide-react"
+import { Reveal, SectionHeading } from "./nfc-visuals"
 
-type Dest = {
-  id: string
-  label: string
-  icon: React.ElementType
-  text: string
-  color: string
-  screen: React.ReactNode
+type Availability = "incluido" | "plan" | "modulo"
+
+const badges: Record<Availability, { label: string; className: string }> = {
+  incluido: { label: "Acceso incluido", className: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  plan: { label: "Según el combo", className: "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/25" },
+  modulo: { label: "Módulo adicional", className: "bg-amber-50 text-amber-800 border-amber-200" },
 }
 
-function ScreenShell({
-  color,
-  icon: Icon,
-  title,
-  children,
-  filler = true,
-}: {
-  color: string
-  icon: React.ElementType
+const features: {
+  icon: typeof Wifi
   title: string
-  children: React.ReactNode
-  filler?: boolean
-}) {
-  return (
-    <div className="absolute inset-0 flex flex-col bg-white">
-      <div className="pt-9 pb-4 px-4 flex items-center gap-2.5" style={{ background: color }}>
-        <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
-          <Icon className="w-4 h-4 text-white" />
-        </div>
-        <span className="text-white text-xs font-semibold">{title}</span>
-      </div>
-      <div className="flex-1 p-4 space-y-2.5">{children}</div>
-      {filler && (
-        <div className="px-4 pb-5 space-y-2">
-          {[0, 1].map((i) => (
-            <div key={i} className="flex items-center gap-2.5 rounded-xl border border-[var(--border-light)] p-2.5">
-              <div className="w-7 h-7 rounded-full bg-[var(--gray-100)] shrink-0" />
-              <div className="flex-1 space-y-1.5">
-                <div className="h-2 rounded-full bg-[var(--gray-200)] w-2/3" />
-                <div className="h-2 rounded-full bg-[var(--gray-100)] w-full" />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
-const line = (w: string) => <div className="h-2.5 rounded-full bg-[var(--gray-100)]" style={{ width: w }} />
-
-const destinations: Dest[] = [
+  text: string
+  points: string[]
+  availability: Availability
+  wide?: boolean
+}[] = [
   {
-    id: "google",
-    label: "Google",
-    icon: Star,
-    text: "Llevá a tus clientes directamente a dejar una reseña.",
-    color: "#2f9cff",
-    screen: (
-      <ScreenShell color="#2f9cff" icon={MapPin} title="Tu Negocio · Reseñas">
-        <div className="flex gap-1">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Star key={i} className="w-5 h-5" style={{ color: "#f5b400", fill: "#f5b400" }} />
-          ))}
-        </div>
-        {line("90%")}
-        {line("70%")}
-        <div className="mt-4 rounded-full py-2 text-center text-[11px] font-semibold text-white bg-[#2f9cff]">
-          Dejar una reseña
-        </div>
-      </ScreenShell>
-    ),
-  },
-  {
-    id: "whatsapp",
-    label: "WhatsApp",
-    icon: MessageCircle,
-    text: "Facilitá el contacto directo con tu negocio.",
-    color: "#25D366",
-    screen: (
-      <ScreenShell color="#1faa59" icon={MessageCircle} title="Tu Negocio" filler={false}>
-        <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-[var(--gray-100)] px-3 py-2 text-[10px] text-[var(--ink)]">
-          ¡Hola! ¿En qué te podemos ayudar?
-        </div>
-        <div className="ml-auto max-w-[80%] rounded-2xl rounded-tr-sm bg-[#dcf8c6] px-3 py-2 text-[10px] text-[var(--ink)]">
-          Hola, quería hacer una consulta
-        </div>
-        <div className="absolute bottom-4 left-4 right-4 flex items-center gap-2">
-          <div className="flex-1 h-8 rounded-full bg-[var(--gray-100)]" />
-          <div className="w-8 h-8 rounded-full bg-[#1faa59] flex items-center justify-center">
-            <Send className="w-3.5 h-3.5 text-white" />
-          </div>
-        </div>
-      </ScreenShell>
-    ),
-  },
-  {
-    id: "instagram",
-    label: "Instagram",
-    icon: Instagram,
-    text: "Conectá a tus clientes con tus redes sociales.",
-    color: "#e1306c",
-    screen: (
-      <ScreenShell color="linear-gradient(135deg,#f58529,#dd2a7b,#8134af)" icon={Instagram} title="@tunegocio">
-        <div className="grid grid-cols-3 gap-1">
-          {Array.from({ length: 9 }).map((_, i) => (
-            <div key={i} className="aspect-square rounded-sm bg-[var(--gray-100)]" />
-          ))}
-        </div>
-        <div className="mt-2 rounded-lg py-1.5 text-center text-[11px] font-semibold text-white bg-[#3897f0]">Seguir</div>
-      </ScreenShell>
-    ),
-  },
-  {
-    id: "web",
-    label: "Web",
-    icon: Globe,
-    text: "Dirigí el tráfico hacia tu página web.",
-    color: "#0a0a0b",
-    screen: (
-      <ScreenShell color="#0a0a0b" icon={Globe} title="tunegocio.com">
-        <div className="h-20 rounded-lg bg-gradient-to-br from-[var(--gray-100)] to-[var(--gray-200)]" />
-        {line("85%")}
-        {line("60%")}
-        <div className="mt-2 w-24 rounded-full py-1.5 text-center text-[10px] font-semibold text-white bg-[var(--ink)]">
-          Ver más
-        </div>
-      </ScreenShell>
-    ),
-  },
-  {
-    id: "menu",
-    label: "Menú / Catálogo",
     icon: BookOpen,
-    text: "Ideal para restaurantes, tiendas y negocios que necesitan mostrar productos.",
-    color: "#f59e0b",
-    screen: (
-      <ScreenShell color="#d97706" icon={BookOpen} title="Menú digital">
-        {["Entradas", "Principales", "Postres", "Bebidas"].map((c) => (
-          <div key={c} className="flex items-center justify-between rounded-lg border border-[var(--border-light)] px-3 py-2">
-            <span className="text-[10px] font-semibold text-[var(--ink)]">{c}</span>
-            <span className="text-[10px] text-[var(--gray-400)]">›</span>
-          </div>
-        ))}
-      </ScreenShell>
-    ),
+    title: "Carta digital",
+    text: "Tus clientes acceden a tu carta desde su celular.",
+    points: [
+      "Fotografías de productos",
+      "Categorías y descripciones",
+      "Precios, variantes y opciones",
+      "Actualización desde un panel administrativo",
+      "Acceso mediante QR y NFC",
+    ],
+    availability: "plan",
+    wide: true,
   },
   {
-    id: "custom",
-    label: "Personalizado",
-    icon: Link2,
-    text: "Configurá el enlace que quieras.",
-    color: "#8b5cf6",
-    screen: (
-      <ScreenShell color="#6d28d9" icon={Link2} title="Tu enlace">
-        <div className="rounded-lg border border-dashed border-[var(--gray-300)] px-3 py-3 text-[10px] text-[var(--text-muted)] text-center">
-          tunegocio.com/lo-que-quieras
-        </div>
-        {line("75%")}
-        {line("55%")}
-      </ScreenShell>
-    ),
+    icon: Wifi,
+    title: "Wi-Fi inteligente",
+    text: "Permití que tus clientes se conecten fácilmente a tu red.",
+    points: ["QR de conexión", "Nombre de red y contraseña", "Sin escribir la clave a mano"],
+    availability: "incluido",
+  },
+  {
+    icon: Star,
+    title: "Reseñas de Google",
+    text: "Facilitá que los clientes satisfechos puedan dejar su opinión.",
+    points: ["Acceso directo a Google Reviews", "Menos pasos hasta el formulario", "Vinculado a tu perfil"],
+    availability: "incluido",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Reservas",
+    text: "Facilitá el acceso al sistema de reservas de tu restaurante.",
+    points: ["Desde NFC o QR", "Se integra con tu sistema actual cuando corresponda"],
+    availability: "incluido",
+  },
+  {
+    icon: MessageCircle,
+    title: "WhatsApp",
+    text: "Conectá directamente con el restaurante.",
+    points: ["Consultas y atención", "Mensajes predeterminados", "Acceso inmediato"],
+    availability: "incluido",
+  },
+  {
+    icon: Instagram,
+    title: "Instagram",
+    text: "Facilitá el acceso al perfil de tu restaurante.",
+    points: ["Un toque hasta tu perfil"],
+    availability: "incluido",
+  },
+  {
+    icon: ShoppingBag,
+    title: "Pedidos online",
+    text: "Tus clientes recorren la carta y hacen el pedido desde el celular.",
+    points: ["Disponible si el restaurante habilita el módulo"],
+    availability: "modulo",
   },
 ]
 
-export function NfcDestinations() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
-  const [active, setActive] = useState(destinations[0].id)
-  const current = destinations.find((d) => d.id === active) ?? destinations[0]
-
+export function NfcFeatures() {
   return (
-    <section ref={ref} className="relative py-16 md:py-32 overflow-hidden" style={{ background: "var(--ink)" }}>
-      <div
-        className="absolute left-1/2 top-0 -translate-x-1/2 w-[900px] h-[400px] rounded-full blur-[140px]"
-        style={{ background: "rgba(47,156,255,0.12)" }}
-      />
-      <div
-        className="absolute inset-0 opacity-[0.35]"
-        style={{
-          backgroundImage: "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
-      />
-      <div className="container mx-auto px-4 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <SectionHeading
-            dark
-            eyebrow="Todo en un solo lugar"
-            title="Un solo dispositivo. Múltiples posibilidades."
-            description="Opus NFC no tiene que limitarse a Google. Elegí a dónde querés llevar a tus clientes."
-          />
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="mt-8 md:mt-12 -mx-4 px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          <div role="tablist" className="flex md:justify-center gap-2 w-max md:w-auto mx-auto">
-            {destinations.map((d) => {
-              const selected = d.id === active
-              return (
-                <button
-                  key={d.id}
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActive(d.id)}
-                  className={`relative shrink-0 inline-flex items-center gap-2 px-4 md:px-5 py-2.5 md:py-3 rounded-full text-sm font-semibold transition-colors ${
-                    selected ? "text-[var(--ink)]" : "text-white/70 hover:text-white border border-white/10 hover:border-white/25"
-                  }`}
-                >
-                  {selected && (
-                    <motion.span
-                      layoutId="nfc-tab-pill"
-                      className="absolute inset-0 rounded-full bg-white"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
-                  <d.icon className="relative w-4 h-4" />
-                  <span className="relative">{d.label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </motion.div>
-
-        <div className="mt-8 md:mt-14 grid grid-cols-[1fr_auto] md:grid-cols-2 gap-5 md:gap-12 items-center max-w-4xl mx-auto">
-          <div className="md:min-h-[160px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={current.id}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div
-                  className="inline-flex w-10 h-10 md:w-12 md:h-12 rounded-2xl items-center justify-center border border-white/10"
-                  style={{ background: `${current.color}22` }}
-                >
-                  <current.icon
-                    className="w-5 h-5 md:w-6 md:h-6"
-                    style={{ color: current.color === "#0a0a0b" ? "#fff" : current.color }}
-                  />
-                </div>
-                <h4 className="mt-3 md:mt-5 font-display font-bold text-xl md:text-3xl text-white">{current.label}</h4>
-                <p className="mt-2 md:mt-3 text-sm md:text-lg text-[var(--text-on-dark-muted)] leading-relaxed">
-                  {current.text}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <div className="flex justify-start md:justify-center w-[140px] h-[288px] md:w-auto md:h-auto">
-            <Phone className="scale-[0.7] origin-top-left md:scale-100 shrink-0">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current.id}
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="absolute inset-0"
-                >
-                  {current.screen}
-                </motion.div>
-              </AnimatePresence>
-            </Phone>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-const businesses = [
-  { icon: Coffee, label: "Cafeterías" },
-  { icon: UtensilsCrossed, label: "Restaurantes" },
-  { icon: Scissors, label: "Barberías" },
-  { icon: Sparkles, label: "Peluquerías" },
-  { icon: Dumbbell, label: "Gimnasios" },
-  { icon: Shirt, label: "Tiendas" },
-  { icon: Glasses, label: "Ópticas" },
-  { icon: Hotel, label: "Hoteles" },
-  { icon: Car, label: "Concesionarias" },
-  { icon: Flower2, label: "Centros de estética" },
-]
-
-export function NfcBusinesses() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-80px" })
-
-  return (
-    <section ref={ref} className="relative py-16 md:py-28 bg-[var(--surface)] border-y border-[var(--border-light)]">
+    <section id="funciones" className="relative py-16 md:py-28 bg-white">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <SectionHeading eyebrow="Para cualquier negocio" title="Pensado para cualquier negocio" />
-        </motion.div>
+        <SectionHeading
+          eyebrow="Mucho más que un cartel NFC"
+          title="Una sola conexión. Todo tu restaurante."
+          description="Transformá la manera en que tus clientes interactúan con tu local: una sola experiencia para la carta, el Wi-Fi, las reseñas, las reservas y más."
+        />
 
-        <div className="mt-8 md:mt-14 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 md:gap-3 max-w-5xl mx-auto">
-          {businesses.map((b, i) => (
-            <motion.div
-              key={b.label}
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
-              animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-              transition={{ duration: 0.45, delay: 0.15 + i * 0.07 }}
-              className="group flex md:flex-col items-center gap-2.5 md:gap-3 rounded-xl md:rounded-2xl bg-white border border-[var(--border-light)] py-2.5 px-3 md:py-6 hover:border-[var(--accent)]/30 hover:-translate-y-1 transition-all duration-300"
-            >
-              <div className="w-8 h-8 md:w-12 md:h-12 shrink-0 rounded-full flex items-center justify-center bg-[var(--surface)] group-hover:bg-[var(--accent-soft)] transition-colors">
-                <b.icon className="w-4 h-4 md:w-5 md:h-5 text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors" />
-              </div>
-              <span className="text-xs md:text-sm font-medium text-[var(--ink)] md:text-center leading-tight">{b.label}</span>
-            </motion.div>
+        <div className="mt-10 md:mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 max-w-6xl mx-auto">
+          {features.map((f, i) => (
+            <Reveal key={f.title} delay={(i % 4) * 0.07} className={f.wide ? "sm:col-span-2" : ""}>
+              <article
+                className={`group h-full rounded-2xl p-5 md:p-6 border transition-all duration-300 hover:-translate-y-1 hover:shadow-premium-hover ${
+                  f.wide
+                    ? "bg-[var(--ink)] border-white/10 text-white"
+                    : "card-light hover:border-[var(--accent)]/30"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 ${
+                      f.wide ? "bg-[var(--accent)] text-white" : "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    }`}
+                  >
+                    <f.icon className="w-5 h-5" />
+                  </span>
+                  <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap ${badges[f.availability].className}`}>
+                    {badges[f.availability].label}
+                  </span>
+                </div>
+                <h3 className={`mt-4 font-display font-bold text-lg ${f.wide ? "text-white md:text-2xl" : "text-[var(--ink)]"}`}>
+                  {f.title}
+                </h3>
+                <p className={`mt-1.5 text-sm leading-relaxed ${f.wide ? "text-white/70" : "text-[var(--text-muted)]"}`}>{f.text}</p>
+                <ul className={`mt-4 gap-x-4 gap-y-2 grid ${f.wide ? "sm:grid-cols-2" : ""}`}>
+                  {f.points.map((p) => (
+                    <li key={p} className={`flex items-start gap-2 text-sm ${f.wide ? "text-white/85" : "text-[var(--ink)]"}`}>
+                      <Check
+                        className="w-4 h-4 mt-0.5 shrink-0"
+                        style={{ color: f.wide ? "var(--lilac)" : "var(--accent)" }}
+                      />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
           ))}
         </div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.9 }}
-          className="mt-8 md:mt-12 text-center font-display font-semibold text-lg md:text-2xl text-[var(--ink)] text-balance"
-        >
-          Si tenés clientes, Opus NFC puede ayudarte a conectarlos con tu negocio.
-        </motion.p>
+        <p className="mt-6 md:mt-8 text-center text-xs md:text-sm text-[var(--text-muted)] max-w-2xl mx-auto">
+          El alcance de cada funcionalidad se define según el combo elegido. Los módulos adicionales requieren
+          desarrollo o configuración aparte.
+        </p>
       </div>
     </section>
   )
