@@ -268,7 +268,7 @@ export const defaultConfig: ConnectConfig = {
     whatsappIntro: "Hola, quiero avanzar con mi propuesta de OPUS CONNECT.",
     whatsappClosing: "Me gustaría recibir más información para avanzar con el pedido.",
     videoTitle: "Mirá cómo funciona OPUS CONNECT",
-    videoUrl: "",
+    videoUrl: "https://youtu.be/kEv7S9-Kmgs",
     phoneCover: null,
     resultImage: null,
     metaPixelId: "",
