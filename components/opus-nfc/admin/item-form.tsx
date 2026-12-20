@@ -9,7 +9,7 @@ import { api, inputClass, primaryButton } from "./admin-client"
 const MAX_SIDE = 1200
 
 /** Resizes and re-encodes in the browser so only a light WebP (or JPEG) is stored. */
-async function compress(file: File) {
+export async function compress(file: File) {
   const bitmap = await createImageBitmap(file)
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement("canvas")

@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useCallback, useEffect, useState } from "react"
-import { ArrowDown, ArrowUp, ExternalLink, Loader2, LogOut, Pencil, Plus, Trash2 } from "lucide-react"
+import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Trash2 } from "lucide-react"
 import { formatPrice, unitPrice } from "@/lib/opus-nfc/pricing"
 import type { Catalog, NfcItem } from "@/lib/opus-nfc/types"
 import { ApiError, api, inputClass, primaryButton } from "./admin-client"
@@ -11,7 +11,7 @@ import { ItemForm } from "./item-form"
 const iconButton =
   "w-9 h-9 shrink-0 rounded-full border border-[var(--border-light-strong)] bg-white flex items-center justify-center text-[var(--ink)] hover:border-[var(--accent)]/50 disabled:opacity-30"
 
-function Login({ onDone, message }: { onDone: () => void; message: string }) {
+export function Login({ onDone, message }: { onDone: () => void; message: string }) {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
@@ -33,8 +33,8 @@ function Login({ onDone, message }: { onDone: () => void; message: string }) {
         }
       }}
     >
-      <h1 className="font-display text-2xl font-bold text-[var(--ink)]">Opus NFC · Administración</h1>
-      <p className="mt-2 text-sm text-[var(--text-muted)]">Ingresá para gestionar combos y productos.</p>
+      <h1 className="font-display text-2xl font-bold text-[var(--ink)]">Opus Connect · Administración</h1>
+      <p className="mt-2 text-sm text-[var(--text-muted)]">Ingresá para gestionar la landing y los prospectos.</p>
       <label className="mt-6 block text-sm font-medium text-[var(--ink)]">
         Contraseña
         <input
@@ -71,14 +71,11 @@ export function AdminPanel() {
   const [busy, setBusy] = useState(false)
   /** undefined = list, null = new item */
   const [editing, setEditing] = useState<NfcItem | null | undefined>(undefined)
-  const [whatsapp, setWhatsapp] = useState("")
-  const [saved, setSaved] = useState(false)
 
   const load = useCallback(async () => {
     try {
       const data = await api<Catalog>("/api/opus-nfc/admin/items")
       setCatalog(data)
-      setWhatsapp(data.settings.whatsapp)
       setMessage("")
       setView("ready")
     } catch (e) {
@@ -137,30 +134,10 @@ export function AdminPanel() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pt-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[var(--ink)]">Opus NFC · Administración</h1>
-          <p className="text-sm text-[var(--text-muted)]">Los cambios se publican en la página al guardar.</p>
-        </div>
-        <div className="flex gap-2">
-          <a href="/opus-nfc" target="_blank" className="inline-flex items-center gap-2 rounded-full border border-[var(--border-light-strong)] bg-white px-4 py-2.5 text-sm font-semibold">
-            Ver página <ExternalLink className="w-4 h-4" />
-          </a>
-          <button
-            type="button"
-            className={iconButton}
-            aria-label="Cerrar sesión"
-            onClick={async () => {
-              await api("/api/opus-nfc/admin/login", "DELETE").catch(() => {})
-              setCatalog(null)
-              setView("login")
-            }}
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
+    <div>
+      <p className="text-sm text-[var(--text-muted)]">
+        Combos y productos de la landing anterior. Se conservan, pero la landing actual no los muestra: usa los de “Precios y packs”.
+      </p>
 
       {error && (
         <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -243,39 +220,6 @@ export function AdminPanel() {
         </ul>
       )}
 
-      <form
-        className="mt-10 rounded-2xl card-light p-5"
-        onSubmit={(event) => {
-          event.preventDefault()
-          setSaved(false)
-          run(async () => {
-            await api("/api/opus-nfc/admin/settings", "PUT", { whatsapp })
-            setSaved(true)
-          })
-        }}
-      >
-        <label className="block text-sm font-semibold text-[var(--ink)]">
-          WhatsApp comercial (con código de país y área)
-          <input
-            inputMode="tel"
-            value={whatsapp}
-            onChange={(e) => {
-              setWhatsapp(e.target.value)
-              setSaved(false)
-            }}
-            className={`${inputClass} mt-1.5 max-w-xs block`}
-          />
-        </label>
-        <p className="mt-1.5 text-xs text-[var(--text-muted)]">
-          Se usa en los pedidos y consultas de la página Opus NFC. El botón flotante y el pie del sitio no cambian.
-        </p>
-        <div className="mt-3 flex items-center gap-3">
-          <button type="submit" disabled={busy} className={primaryButton}>
-            Guardar número
-          </button>
-          {saved && <span className="text-sm text-emerald-700">Guardado ✓</span>}
-        </div>
-      </form>
     </div>
   )
 }

@@ -1,16 +1,16 @@
 import type { Metadata } from "next"
-import { AdminPanel } from "@/components/opus-nfc/admin/admin-panel"
-import "@/components/opus-nfc/opus-nfc.css"
+import { ConnectAdmin } from "@/components/opus-connect/admin/connect-admin"
+import "@/components/opus-connect/opus-connect.css"
 
 export const metadata: Metadata = {
-  title: "Administrar Opus NFC",
+  title: "Administrar Opus Connect",
   robots: { index: false, follow: false },
 }
 
-export default function OpusNfcAdminPage() {
+export default function OpusConnectAdminPage() {
   return (
-    <main className="nfc-theme min-h-screen bg-[var(--surface)] pb-28">
-      <AdminPanel />
+    <main className="connect-theme min-h-screen bg-[var(--surface)] pb-28">
+      <ConnectAdmin />
     </main>
   )
 }

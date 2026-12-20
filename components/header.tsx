@@ -11,7 +11,7 @@ import { Button } from "./ui-premium/button"
 const navLinks = [
   { href: "/", label: "Inicio" },
   { href: "/#foodsystem", label: "FoodSystem" },
-  { href: "/opus-nfc", label: "Opus NFC" },
+  { href: "/opus-nfc", label: "Opus Connect" },
   { href: "/rubros", label: "Rubros" },
   { href: "/proceso", label: "Proceso" },
   { href: "/portfolio", label: "Portfolio" },

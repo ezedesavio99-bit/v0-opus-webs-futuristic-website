@@ -12,12 +12,14 @@ export function NfcSign({
   waves = false,
   name = "Tu Restaurante",
   tint = "#7f3fbf",
+  brand = "Opus NFC",
 }: {
   className?: string
   compact?: boolean
   waves?: boolean
   name?: string
   tint?: string
+  brand?: string
 }) {
   return (
     <div className={`relative ${className}`}>
@@ -63,7 +65,7 @@ export function NfcSign({
             <span className="font-semibold whitespace-nowrap">Acercá tu celular</span>
           </div>
           <span className={`font-display font-bold text-white/50 ${compact ? "text-[5px]" : "text-[8px] sm:text-[10px]"}`}>
-            Opus NFC
+            {brand}
           </span>
         </div>
       </div>
@@ -118,7 +120,7 @@ export function NfcWaves({ active, className = "" }: { active: boolean; classNam
             <motion.span
               key={i}
               className="absolute rounded-full border-2"
-              style={{ borderColor: "rgba(196,161,239,0.7)", width: 40, height: 40 }}
+              style={{ borderColor: "var(--wave, rgba(196,161,239,0.7))", width: 40, height: 40 }}
               initial={{ scale: 0.4, opacity: 0.9 }}
               animate={{ scale: 3.4, opacity: 0 }}
               exit={{ opacity: 0 }}
