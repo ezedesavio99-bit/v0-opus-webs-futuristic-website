@@ -17,8 +17,13 @@ const groups: { title: string; hint?: string; fields: FieldSpec[] }[] = [
       { key: "heroSubtitle", label: "Subtítulo", long: true },
       { key: "heroCta", label: "Botón principal" },
       { key: "heroNote", label: "Texto debajo del botón" },
-      { key: "videoUrl", label: "Video (VSL)", hint: "Enlace de YouTube, Vimeo o un archivo .mp4. Vacío = no se muestra." },
-      { key: "videoLabel", label: "Texto del enlace al video" },
+    ],
+  },
+  {
+    title: "Segunda sección: video (VSL)",
+    fields: [
+      { key: "videoTitle", label: "Título", long: true },
+      { key: "videoUrl", label: "Enlace del video", hint: "YouTube, Vimeo o un archivo .mp4. Vacío = queda el espacio reservado." },
     ],
   },
   {

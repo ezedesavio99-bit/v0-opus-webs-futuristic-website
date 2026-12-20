@@ -157,7 +157,7 @@ const contentSchema = z.object({
   whatsappCta: required(60, "Botón de WhatsApp"),
   whatsappIntro: required(240, "Inicio del mensaje"),
   whatsappClosing: text(240),
-  videoLabel: text(60),
+  videoTitle: required(120, "Título del video").default("Mirá cómo funciona OPUS CONNECT"),
   videoUrl: z
     .string()
     .trim()

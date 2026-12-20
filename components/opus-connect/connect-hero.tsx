@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
-import { ArrowRight, Check, Play, RotateCcw } from "lucide-react"
+import { ArrowRight, Check, Play } from "lucide-react"
 import type { Content } from "@/lib/opus-connect/schema"
 import { Dish } from "../opus-nfc/nfc-dishes"
 import { DigitalCard, cardActions } from "../opus-nfc/nfc-digital-card"
@@ -125,26 +125,36 @@ function NfcScene({ cover }: { cover: string | null }) {
 /** Player address for YouTube and Vimeo links; null means a direct video file. */
 function embedUrl(url: string) {
   const youtube = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{6,})/)
-  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1&rel=0&playsinline=1`
+  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}?rel=0&playsinline=1`
   const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1`
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`
   return null
 }
 
+/** Space for the sales video (VSL). It keeps its place while there is no link yet. */
 function Video({ url, title }: { url: string; title: string }) {
+  const className = "block w-full aspect-video rounded-2xl bg-[var(--ink)] shadow-premium"
+  if (!url) {
+    return (
+      <div className={`${className} flex flex-col items-center justify-center gap-3 text-white`}>
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/15">
+          <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden />
+        </span>
+        <p className="text-sm text-white/70">Video próximamente</p>
+      </div>
+    )
+  }
   const embed = embedUrl(url)
-  const className = "w-full max-w-[560px] mx-auto aspect-video rounded-2xl bg-[var(--ink)] shadow-premium"
   return embed ? (
-    <iframe src={embed} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className={className} />
+    <iframe src={embed} title={title} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className={className} />
   ) : (
-    <video src={url} controls autoPlay playsInline className={className} />
+    <video src={url} controls playsInline preload="metadata" className={className} />
   )
 }
 
 export function ConnectHero({ content, onStart }: { content: Content; onStart: () => void }) {
-  const [video, setVideo] = useState(false)
-
   return (
+    <>
     <section className="container mx-auto px-5 pb-8 pt-2 sm:pt-6 lg:min-h-[calc(100dvh-8rem)] grid lg:grid-cols-[1.05fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] gap-x-10 items-center">
       <div className="lg:col-start-1 lg:row-start-2 text-center lg:text-left">
         <h1 className="font-display font-bold text-[30px] sm:text-5xl xl:text-[58px] text-[var(--ink)] leading-[1.08] tracking-tight text-balance">
@@ -158,7 +168,7 @@ export function ConnectHero({ content, onStart }: { content: Content; onStart: (
       </div>
 
       <div className="mt-4 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-4">
-        {video ? <Video url={content.videoUrl} title={content.videoLabel} /> : <NfcScene cover={content.phoneCover} />}
+        <NfcScene cover={content.phoneCover} />
       </div>
 
       <div className="mt-5 lg:mt-9 lg:col-start-1 lg:row-start-3 flex flex-col items-center lg:items-start gap-3">
@@ -166,20 +176,25 @@ export function ConnectHero({ content, onStart }: { content: Content; onStart: (
           {content.heroCta}
           <ArrowRight className="w-5 h-5 shrink-0" aria-hidden />
         </button>
-        <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--text-muted)]">
-          {content.heroNote}
-          {content.videoUrl && (
-            <button
-              type="button"
-              onClick={() => setVideo((v) => !v)}
-              className="inline-flex items-center gap-1.5 py-1 font-semibold text-[var(--accent)] hover:underline"
-            >
-              {video ? <RotateCcw className="w-4 h-4" aria-hidden /> : <Play className="w-4 h-4" aria-hidden />}
-              {video ? "Ver la demostración" : content.videoLabel || "Ver video"}
-            </button>
-          )}
-        </p>
+        <p className="text-sm text-[var(--text-muted)]">{content.heroNote}</p>
       </div>
     </section>
+
+    <section aria-labelledby="vsl-title" className="container mx-auto max-w-4xl px-5 py-12 sm:py-20 text-center">
+      <h2
+        id="vsl-title"
+        className="font-display font-bold text-2xl sm:text-4xl text-[var(--ink)] leading-tight tracking-tight text-balance"
+      >
+        {content.videoTitle}
+      </h2>
+      <div className="mt-6 sm:mt-8">
+        <Video url={content.videoUrl} title={content.videoTitle} />
+      </div>
+      <button type="button" onClick={onStart} className={`${primaryCta} mt-8 w-full sm:w-auto`}>
+        {content.heroCta}
+        <ArrowRight className="w-5 h-5 shrink-0" aria-hidden />
+      </button>
+    </section>
+    </>
   )
 }
