@@ -204,7 +204,7 @@ export function ConnectQuiz({
         ))}
       </div>
 
-      <div className="sticky bottom-0 z-20 border-t border-[var(--border-light)] bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+      <div className="sticky bottom-0 z-20 border-t border-[var(--border-light)] bg-white pb-[env(safe-area-inset-bottom)]">
         <div className="container mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
           <button type="button" onClick={onBack} className={quietButton}>
             <ArrowLeft className="w-5 h-5" aria-hidden />

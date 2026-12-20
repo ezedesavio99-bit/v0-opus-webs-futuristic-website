@@ -29,9 +29,31 @@
 
 /* NFC signal rings, the motif behind the demo and the video. */
 .connect-rings {
-  background: repeating-radial-gradient(circle at center, transparent 0 58px, var(--ring-line) 59px 60px);
-  mask-image: radial-gradient(circle at center, #000 0%, transparent 68%);
-  -webkit-mask-image: radial-gradient(circle at center, #000 0%, transparent 68%);
+  /* Fading is drawn in the rings themselves: a mask would be recomposed on every frame. */
+  background: radial-gradient(
+    circle closest-side at center,
+    transparent calc(9% - 1px),
+    color-mix(in srgb, var(--ring-line) 100%, transparent) 9%,
+    transparent calc(9% + 1px),
+    transparent calc(18% - 1px),
+    color-mix(in srgb, var(--ring-line) 87%, transparent) 18%,
+    transparent calc(18% + 1px),
+    transparent calc(27% - 1px),
+    color-mix(in srgb, var(--ring-line) 73%, transparent) 27%,
+    transparent calc(27% + 1px),
+    transparent calc(36% - 1px),
+    color-mix(in srgb, var(--ring-line) 60%, transparent) 36%,
+    transparent calc(36% + 1px),
+    transparent calc(45% - 1px),
+    color-mix(in srgb, var(--ring-line) 47%, transparent) 45%,
+    transparent calc(45% + 1px),
+    transparent calc(54% - 1px),
+    color-mix(in srgb, var(--ring-line) 33%, transparent) 54%,
+    transparent calc(54% + 1px),
+    transparent calc(63% - 1px),
+    color-mix(in srgb, var(--ring-line) 20%, transparent) 63%,
+    transparent calc(63% + 1px)
+  );
 }
 
 /* Attention pulses: transform and opacity only, so they stay smooth. */

@@ -20,8 +20,8 @@ export function PremiumBackground() {
         }}
       />
       <div
-        className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full blur-[140px]"
-        style={{ background: "rgba(47,156,255,0.06)" }}
+        className="absolute -top-40 left-1/2 -translate-x-1/2 w-[1300px] h-[900px] -mt-[200px]"
+        style={{ background: "radial-gradient(closest-side, rgba(47,156,255,0.06), transparent)" }}
       />
     </div>
   )

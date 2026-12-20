@@ -209,6 +209,39 @@
     transform: translateX(var(--slide-from, 48px));
   }
 }
+@keyframes drift {
+  from {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.12);
+  }
+}
+@keyframes drift-mirror {
+  from {
+    opacity: 0;
+    transform: translate3d(4%, -2%, 0) scale(-1.12, 1.12);
+  }
+  to {
+    opacity: 0.9;
+    transform: translate3d(-4%, 2%, 0) scale(-1, 1);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.animate-drift {
+  animation: drift 11s ease-in-out infinite alternate;
+}
+.animate-drift-mirror {
+  opacity: 0;
+  animation: drift-mirror 7s ease-in-out infinite alternate;
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
 .animate-nfc-wave {
   animation: nfc-wave 1.5s ease-out infinite both;
 }
@@ -236,6 +269,20 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-dark);
+}
+
+/* Blurring what is behind is repainted on every scrolled frame: too much for phones. */
+@media (max-width: 1023px) {
+  .glass {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass-dark {
+    background: rgba(10, 10, 11, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* Light card */

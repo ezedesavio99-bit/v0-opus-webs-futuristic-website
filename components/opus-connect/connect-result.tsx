@@ -374,7 +374,7 @@ export function ConnectResult({
       </section>
 
       {/* Mobile: the proposal is always one tap away. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-light)] bg-white/95 backdrop-blur px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-light)] bg-white px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
         <p className="mb-2 flex items-baseline justify-between gap-3 text-sm text-[var(--text-muted)]">
           <span>{pack ? `${unitsLabel(pack.units)} · ${selection.variant === "personalizado" ? "Personalizado" : "Genérico"}` : "Tu propuesta"}</span>
           <strong className="text-base text-[var(--ink)] tabular-nums">{priceText}</strong>

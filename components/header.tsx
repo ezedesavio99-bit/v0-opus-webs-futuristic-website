@@ -95,7 +95,7 @@ export function Header({ actions }: { actions?: React.ReactNode } = {}) {
         </div>
 
         {isMobileMenuOpen && (
-          <div className="pointer-events-auto lg:hidden mt-2 rounded-2xl p-6 bg-white shadow-2xl border border-[var(--border-light)]">
+          <div className="pointer-events-auto lg:hidden mt-2 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-2xl p-6 bg-white shadow-2xl border border-[var(--border-light)]">
             <nav className="flex flex-col gap-1">
               {navLinks.map((link) => (
                 <Link

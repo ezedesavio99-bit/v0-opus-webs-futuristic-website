@@ -35,8 +35,8 @@ export function NfcSign({
           style={{ background: "linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.09) 40%, transparent 55%)" }}
         />
         <div
-          className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-full h-2/3 rounded-full blur-3xl opacity-40"
-          style={{ background: tint }}
+          className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-[160%] h-full opacity-45"
+          style={{ background: `radial-gradient(closest-side, ${tint}, transparent)` }}
         />
         <div
           className={`relative h-full flex flex-col items-center justify-between text-center ${
