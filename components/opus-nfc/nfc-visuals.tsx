@@ -149,7 +149,7 @@ export function Phone({
       }}
     >
       <div className={`relative w-full h-full overflow-hidden bg-white ${inner}`}>
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-16 h-4 rounded-full bg-[var(--ink)] z-20" />
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-16 h-4 rounded-full bg-[#0a0a0b] z-20" />
         {children}
       </div>
     </div>

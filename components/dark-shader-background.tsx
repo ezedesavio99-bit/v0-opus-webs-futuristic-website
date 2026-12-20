@@ -1,50 +1,29 @@
 "use client"
 
-import dynamic from "next/dynamic"
 import { useEffect, useRef, useState } from "react"
+// Imported directly (a few KB) so the background does not wait for a second download.
+import { ShaderBackground } from "@/components/ui/shader-67130b9a"
 
-// The shader is decorative: its code is downloaded and started only once the page has loaded.
-const ShaderBackground = dynamic(
-  () => import("@/components/ui/shader-67130b9a").then((m) => m.ShaderBackground),
-  { ssr: false },
-)
-
-/** True once the page finished loading, the browser is idle and the element is near the viewport. */
-function useDeferredStart(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
-  const [start, setStart] = useState(false)
+/** True once the element is near the viewport, so sections far down do not start their canvas yet. */
+function useNearViewport(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  const [near, setNear] = useState(false)
 
   useEffect(() => {
     const element = ref.current
     if (!enabled || !element) return
-    let timer: number | undefined
-    let observer: IntersectionObserver | undefined
-
-    const watch = () => {
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return
-          observer?.disconnect()
-          setStart(true)
-        },
-        { rootMargin: "200px" },
-      )
-      observer.observe(element)
-    }
-    const schedule = () => {
-      timer = window.setTimeout(watch, 1200)
-    }
-
-    if (document.readyState === "complete") schedule()
-    else window.addEventListener("load", schedule, { once: true })
-
-    return () => {
-      window.removeEventListener("load", schedule)
-      window.clearTimeout(timer)
-      observer?.disconnect()
-    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        setNear(true)
+      },
+      { rootMargin: "200px" },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
   }, [ref, enabled])
 
-  return start
+  return near
 }
 
 /**
@@ -62,7 +41,7 @@ export function DarkShaderBackground({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [reducedMotion, setReducedMotion] = useState(false)
-  const start = useDeferredStart(ref, !reducedMotion)
+  const start = useNearViewport(ref, !reducedMotion)
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -74,8 +53,10 @@ export function DarkShaderBackground({
 
   return (
     <div ref={ref} className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`} aria-hidden>
+      {/* First frame of the animation: it shows with the page, before any JavaScript runs. */}
+      <div className="absolute inset-0 bg-cover bg-center bg-[url(/images/fondo-mobile.webp)] md:bg-[url(/images/fondo-desktop.webp)]" />
       {!reducedMotion && start && (
-        <div className="absolute inset-0 animate-in fade-in duration-1000">
+        <div className="absolute inset-0 animate-in fade-in duration-300">
           <ShaderBackground className="absolute inset-0 h-full w-full" />
         </div>
       )}

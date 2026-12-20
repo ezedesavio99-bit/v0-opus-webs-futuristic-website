@@ -9,6 +9,67 @@
   --sky-soft: #e8f4fe;
   --wave: rgba(56, 189, 248, 0.85);
   --glow: rgba(56, 189, 248, 0.28);
+  /* Navy instead of black, and neutrals tinted to match. Brass only points at the video. */
+  --ink: #0b1d3a;
+  --navy: #081730;
+  --brass: #efc26b;
+  --text-muted: #4c5d78;
+  --text-on-navy: #b9c8e0;
+  --gray-100: #eef3f9;
+  --gray-200: #dfe7f1;
+  --gray-300: #c2cfdf;
+  --gray-600: #4c5d78;
+  --border-light: rgba(16, 46, 92, 0.11);
+  --border-light-strong: rgba(16, 46, 92, 0.2);
+}
+
+.connect-theme .font-display {
+  font-family: var(--font-connect, "Plus Jakarta Sans"), "Plus Jakarta Sans Fallback", system-ui, sans-serif;
+}
+
+/* NFC signal rings, the motif behind the demo and the video. */
+.connect-rings {
+  background: repeating-radial-gradient(circle at center, transparent 0 58px, var(--ring-line) 59px 60px);
+  mask-image: radial-gradient(circle at center, #000 0%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, transparent 68%);
+}
+
+/* Attention pulses: transform and opacity only, so they stay smooth. */
+@keyframes connect-halo {
+  0% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(var(--halo-x, 1.09), var(--halo-y, 1.5));
+  }
+}
+@keyframes connect-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+.connect-pulse {
+  position: relative;
+  isolation: isolate;
+}
+.connect-pulse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: var(--halo, #4d94ff);
+  animation: connect-halo 1.7s ease-out infinite;
+}
+.connect-nudge {
+  animation: connect-nudge 1.3s ease-in-out infinite;
 }
 
 /* The site-wide floating button would cover the funnel's own actions (and skip its tracking). */

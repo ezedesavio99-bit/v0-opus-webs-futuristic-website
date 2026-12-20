@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
+import { Bricolage_Grotesque } from "next/font/google"
 import { ConnectApp } from "@/components/opus-connect/connect-app"
 import { getLandingData } from "@/lib/opus-connect/store"
 import "@/components/opus-connect/opus-connect.css"
+
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-connect" })
 
 // Static page, refreshed at most every 5 minutes and immediately after admin changes.
 export const revalidate = 300
@@ -29,5 +32,9 @@ export const metadata: Metadata = {
 
 export default async function OpusConnectPage() {
   const { config, whatsapp } = await getLandingData()
-  return <ConnectApp config={config} whatsapp={whatsapp} />
+  return (
+    <div className={display.variable}>
+      <ConnectApp config={config} whatsapp={whatsapp} />
+    </div>
+  )
 }

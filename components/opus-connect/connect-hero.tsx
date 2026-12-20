@@ -1,11 +1,13 @@
 "use client"
 
+import type React from "react"
 import { useEffect, useRef, useState } from "react"
-import { ArrowRight, Check, Play } from "lucide-react"
-import type { Content } from "@/lib/opus-connect/schema"
+import { ArrowDown, ArrowRight, Check, Play } from "lucide-react"
+import type { Content, Feature } from "@/lib/opus-connect/schema"
 import { Dish } from "../opus-nfc/nfc-dishes"
 import { DigitalCard, cardActions } from "../opus-nfc/nfc-digital-card"
 import { IdleScreen, LoadingScreen, NfcSign, Phone, useOnScreen, usePhaseSequence } from "../opus-nfc/nfc-visuals"
+import { ConnectIcon } from "./connect-icons"
 import { primaryCta } from "./styles"
 
 /** The original Opus NFC scene: a phone approaches the sign and the Digital Card opens. */
@@ -127,37 +129,35 @@ function embedded(url: string) {
 
 /**
  * Space for the sales video (VSL). It keeps its place while there is no link yet.
- * YouTube/Vimeo players are heavy, so they are downloaded only when the visitor presses play.
+ * The player (heavy on YouTube/Vimeo) is downloaded only when the visitor asks for the video.
  */
-function Video({ url, title }: { url: string; title: string }) {
-  const [playing, setPlaying] = useState(false)
-  const className = "block w-full aspect-video rounded-2xl bg-[var(--ink)] shadow-premium"
-  const playIcon = (
-    <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-black/60 text-white">
-      <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden />
-    </span>
-  )
+function Video({ url, title, playing, onPlay }: { url: string; title: string; playing: boolean; onPlay: () => void }) {
+  const className = "block w-full aspect-video rounded-[18px] sm:rounded-3xl bg-black"
   if (!url) {
     return (
-      <div className={`${className} flex flex-col items-center justify-center gap-3`}>
-        {playIcon}
+      <div className={`${className} flex flex-col items-center justify-center gap-3 text-white`}>
+        <Play className="h-9 w-9 fill-current" aria-hidden />
         <p className="text-sm text-white/70">Video próximamente</p>
       </div>
     )
   }
   const embed = embedded(url)
-  if (!embed) return <video src={url} controls playsInline preload="metadata" className={className} />
   if (playing) {
-    return <iframe src={embed.player} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className={className} />
+    return embed ? (
+      <iframe src={embed.player} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className={className} />
+    ) : (
+      <video src={url} controls autoPlay playsInline className={className} />
+    )
   }
   return (
     <button
       type="button"
-      onClick={() => setPlaying(true)}
+      onClick={onPlay}
       aria-label={`Reproducir video: ${title}`}
-      className={`${className} group relative flex items-center justify-center overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent)]/40`}
+      className={`${className} group relative flex items-center justify-center overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--brass)]`}
     >
-      {embed.thumbnail && (
+      {!embed && <video src={url} muted playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" />}
+      {embed?.thumbnail && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={`${embed.thumbnail}maxresdefault.jpg`}
@@ -171,54 +171,155 @@ function Video({ url, title }: { url: string; title: string }) {
           className="absolute inset-0 h-full w-full object-cover"
         />
       )}
-      <span className="relative transition-transform group-hover:scale-110">{playIcon}</span>
+      <span className="absolute inset-0 bg-[var(--navy)]/10 transition-colors group-hover:bg-transparent" />
+      <span
+        className="connect-pulse flex h-[72px] w-[72px] sm:h-24 sm:w-24 items-center justify-center rounded-full bg-[var(--brass)] text-[var(--navy)] shadow-[0_16px_40px_-10px_rgba(0,0,0,0.6)]"
+        style={{ "--halo": "var(--brass)", "--halo-x": 1.7, "--halo-y": 1.7 } as React.CSSProperties}
+      >
+        <Play className="h-8 w-8 sm:h-10 sm:w-10 translate-x-0.5 fill-current" aria-hidden />
+      </span>
     </button>
   )
 }
 
-export function ConnectHero({ content, onStart }: { content: Content; onStart: () => void }) {
+/** Hand-drawn arrow from the cue down to the video. */
+function CueArrow() {
+  return (
+    <svg viewBox="0 0 48 60" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="connect-nudge h-12 w-10 sm:h-14" aria-hidden>
+      <path d="M10 4c22 4 28 22 17 48" />
+      <path d="M15 42l11 12 13-9" />
+    </svg>
+  )
+}
+
+const nextSteps = ["Respondés unas preguntas sobre tu negocio", "Ves el pack recomendado y su precio", "Nos enviás la propuesta por WhatsApp"]
+
+export function ConnectHero({ content, features, onStart }: { content: Content; features: Feature[]; onStart: () => void }) {
+  const videoRef = useRef<HTMLElement>(null)
+  const [playing, setPlaying] = useState(false)
+  // The words after the first comma carry the promise: they get the brand colour.
+  const comma = content.heroTitle.indexOf(",") + 1
+  const offered = features.filter((f) => f.availability !== "hidden")
+
+  const watch = () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    videoRef.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" })
+    setPlaying(true)
+  }
+
   return (
     <>
-    <section className="container mx-auto px-5 pb-8 pt-2 sm:pt-6 lg:min-h-[calc(100dvh-8rem)] grid lg:grid-cols-[1.05fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] gap-x-10 items-center">
-      <div className="lg:col-start-1 lg:row-start-2 text-center lg:text-left">
-        <h1 className="font-display font-bold text-[30px] sm:text-5xl xl:text-[58px] text-[var(--ink)] leading-[1.08] tracking-tight text-balance">
-          {content.heroTitle}
-        </h1>
-        {content.heroSubtitle && (
-          <p className="mt-3 lg:mt-6 text-[15px] sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-xl mx-auto lg:mx-0">
-            {content.heroSubtitle}
-          </p>
+      <section className="container mx-auto px-5 pb-10 pt-2 sm:pt-6 lg:min-h-[calc(100dvh-9rem)] grid lg:grid-cols-[1.05fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] gap-x-10 items-center">
+        <div className="lg:col-start-1 lg:row-start-2 text-center lg:text-left">
+          <h1 className="font-display font-bold text-[33px] sm:text-[54px] xl:text-[66px] text-[var(--ink)] leading-[1.03] tracking-[-0.03em] text-balance">
+            {content.heroTitle.slice(0, comma)}
+            <span className={comma ? "text-[var(--accent)]" : ""}>{content.heroTitle.slice(comma)}</span>
+          </h1>
+          {content.heroSubtitle && (
+            <p className="mt-3 lg:mt-6 text-[15px] sm:text-xl text-[var(--text-muted)] leading-relaxed max-w-xl mx-auto lg:mx-0 text-pretty">
+              {content.heroSubtitle}
+            </p>
+          )}
+        </div>
+
+        <div className="relative mt-4 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-4">
+          <div
+            aria-hidden
+            className="connect-rings pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] sm:h-[860px] sm:w-[860px] -translate-x-1/2 -translate-y-1/2"
+            style={{ "--ring-line": "rgba(23,105,224,0.16)" } as React.CSSProperties}
+          />
+          <NfcScene cover={content.phoneCover} />
+        </div>
+
+        {content.videoUrl && (
+          <div className="mt-5 lg:mt-9 lg:col-start-1 lg:row-start-3 flex justify-center lg:justify-start">
+            <button
+              type="button"
+              onClick={watch}
+              className="group inline-flex items-center gap-4 rounded-full border border-[var(--border-light-strong)] bg-white py-2 pl-2 pr-6 text-base sm:text-lg font-semibold text-[var(--ink)] shadow-[0_18px_40px_-20px_rgba(11,29,58,0.45)] transition-colors hover:border-[var(--ink)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent)]/30"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--ink)] text-[var(--brass)]">
+                <Play className="h-5 w-5 translate-x-px fill-current" aria-hidden />
+              </span>
+              {content.heroVideoLabel}
+              <ArrowDown className="connect-nudge h-5 w-5 text-[var(--accent)]" aria-hidden />
+            </button>
+          </div>
         )}
-      </div>
+      </section>
 
-      <div className="mt-4 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-4">
-        <NfcScene cover={content.phoneCover} />
-      </div>
-
-      <div className="mt-5 lg:mt-9 lg:col-start-1 lg:row-start-3 flex flex-col items-center lg:items-start gap-3">
-        <button type="button" onClick={onStart} className={`${primaryCta} w-full sm:w-auto`}>
-          {content.heroCta}
-          <ArrowRight className="w-5 h-5 shrink-0" aria-hidden />
-        </button>
-        <p className="text-sm text-[var(--text-muted)]">{content.heroNote}</p>
-      </div>
-    </section>
-
-    <section aria-labelledby="vsl-title" className="container mx-auto max-w-4xl px-5 py-12 sm:py-20 text-center">
-      <h2
-        id="vsl-title"
-        className="font-display font-bold text-2xl sm:text-4xl text-[var(--ink)] leading-tight tracking-tight text-balance"
+      <section
+        ref={videoRef}
+        aria-labelledby="vsl-title"
+        className="relative overflow-hidden rounded-t-[32px] sm:rounded-t-[56px] bg-[var(--navy)] text-white"
       >
-        {content.videoTitle}
-      </h2>
-      <div className="mt-6 sm:mt-8">
-        <Video key={content.videoUrl} url={content.videoUrl} title={content.videoTitle} />
-      </div>
-      <button type="button" onClick={onStart} className={`${primaryCta} mt-8 w-full sm:w-auto`}>
-        {content.heroCta}
-        <ArrowRight className="w-5 h-5 shrink-0" aria-hidden />
-      </button>
-    </section>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(ellipse 70% 55% at 50% 42%, rgba(23,105,224,0.5) 0%, transparent 100%)" }}
+        />
+        <div
+          aria-hidden
+          className="connect-rings pointer-events-none absolute left-1/2 top-[42%] h-[1400px] w-[1400px] -translate-x-1/2 -translate-y-1/2"
+          style={{ "--ring-line": "rgba(150,195,255,0.13)" } as React.CSSProperties}
+        />
+        <div className="container relative mx-auto max-w-4xl px-5 pb-16 pt-12 sm:pb-24 sm:pt-16 text-center">
+          <h2 id="vsl-title" className="font-display font-bold text-[28px] sm:text-5xl leading-[1.06] tracking-[-0.025em] text-balance">
+            {content.videoTitle}
+          </h2>
+          {content.videoUrl && content.videoCue && (
+            <div className={`mt-4 flex items-start justify-center gap-2 text-[var(--brass)] transition-opacity ${playing ? "opacity-0" : ""}`}>
+              <p className="text-base sm:text-lg font-semibold">{content.videoCue}</p>
+              <CueArrow />
+            </div>
+          )}
+          <div className="mt-3 rounded-[24px] sm:rounded-[32px] border border-white/15 bg-white/[0.07] p-1.5 sm:p-2 shadow-[0_50px_100px_-30px_rgba(0,0,0,0.75)]">
+            <Video url={content.videoUrl} title={content.videoTitle} playing={playing} onPlay={() => setPlaying(true)} />
+          </div>
+
+          <button type="button" onClick={onStart} className={`${primaryCta} connect-pulse mt-10 sm:mt-12 w-full sm:w-auto sm:!px-10 sm:!py-5 sm:!text-lg`}>
+            {content.heroCta}
+            <ArrowRight className="w-5 h-5 shrink-0" aria-hidden />
+          </button>
+          {content.heroNote && <p className="mt-5 text-[15px] text-[var(--text-on-navy)]">{content.heroNote}</p>}
+
+          <ol className="mt-12 grid gap-4 border-t border-white/15 pt-8 text-left sm:grid-cols-3 sm:gap-8">
+            {nextSteps.map((text, i) => (
+              <li key={text} className="flex items-baseline gap-3 text-[15px] leading-snug text-[var(--text-on-navy)]">
+                <span className="font-display text-2xl font-bold text-white">{i + 1}</span>
+                {text}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {offered.length > 0 && (
+        <section aria-labelledby="features-title" className="bg-white">
+          <div className="container mx-auto grid max-w-6xl gap-x-16 gap-y-6 px-5 py-14 sm:py-24 lg:grid-cols-[0.8fr_1.2fr]">
+            <h2
+              id="features-title"
+              className="font-display font-bold text-[28px] sm:text-5xl text-[var(--ink)] leading-[1.06] tracking-[-0.025em] text-balance lg:sticky lg:top-12 lg:self-start"
+            >
+              {content.featuresTitle}
+            </h2>
+            <ul className="divide-y divide-[var(--border-light)]">
+              {offered.map((f) => (
+                <li key={f.id} className="flex gap-4 py-5 first:pt-1 sm:gap-6">
+                  <ConnectIcon name={f.icon} className="mt-0.5 h-6 w-6 shrink-0 text-[var(--accent)]" />
+                  <div>
+                    <h3 className="text-lg font-semibold leading-snug text-[var(--ink)]">
+                      {f.label}
+                      {f.availability === "addon" && <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">Se cotiza aparte</span>}
+                    </h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-[var(--text-muted)]">{f.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </>
   )
 }

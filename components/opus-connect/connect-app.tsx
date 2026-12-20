@@ -160,7 +160,7 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
         <header className="relative z-10">
           <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-5">
             <span className="flex items-center gap-2 font-display text-[15px] font-bold tracking-wide text-[var(--ink)]">
-              <span className="flex w-8 h-8 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
+              <span className="flex w-8 h-8 items-center justify-center rounded-xl bg-[var(--ink)] text-white">
                 <Nfc className="w-4 h-4" aria-hidden />
               </span>
               OPUS CONNECT
@@ -202,6 +202,7 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
             {step < 0 ? (
               <ConnectHero
                 content={config.content}
+                features={config.features}
                 onStart={() => {
                   track("QuizStart")
                   go(0)

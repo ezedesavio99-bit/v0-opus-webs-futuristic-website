@@ -15,15 +15,18 @@ const groups: { title: string; hint?: string; fields: FieldSpec[] }[] = [
     fields: [
       { key: "heroTitle", label: "Título", long: true },
       { key: "heroSubtitle", label: "Subtítulo", long: true },
-      { key: "heroCta", label: "Botón principal" },
-      { key: "heroNote", label: "Texto debajo del botón" },
+      { key: "heroVideoLabel", label: "Botón que lleva al video" },
     ],
   },
   {
     title: "Segunda sección: video (VSL)",
     fields: [
       { key: "videoTitle", label: "Título", long: true },
+      { key: "videoCue", label: "Texto de la flecha que señala el video" },
       { key: "videoUrl", label: "Enlace del video", hint: "YouTube, Vimeo o un archivo .mp4. Vacío = queda el espacio reservado." },
+      { key: "heroCta", label: "Botón principal (debajo del video)" },
+      { key: "heroNote", label: "Texto debajo del botón" },
+      { key: "featuresTitle", label: "Título de la lista de funciones", long: true },
     ],
   },
   {
