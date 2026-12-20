@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
 import { Check, ChevronDown, Pencil, Plus } from "lucide-react"
 import {
   buildMessage,
@@ -203,14 +202,7 @@ export function ConnectResult({
             <h2 className="mt-3 font-display text-xl sm:text-2xl font-bold text-[var(--ink)]">{pack ? pack.name : content.quoteTitle}</h2>
 
             <div aria-live="polite" className="mt-3">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={pack?.id ?? "cotizacion"}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                >
+                <div key={pack?.id ?? "cotizacion"} className="animate-fade-in">
                   {pack ? (
                     <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
                       <p data-testid="precio" className="font-display text-[40px] sm:text-5xl font-bold tracking-tight text-[var(--ink)] leading-none tabular-nums">
@@ -232,8 +224,7 @@ export function ConnectResult({
                   ) : (
                     <p className="text-base text-[var(--text-muted)]">{content.quoteText}</p>
                   )}
-                </motion.div>
-              </AnimatePresence>
+                </div>
               {isRecommended && recommendation.reason && (
                 <p className="mt-4 text-[15px] leading-relaxed text-[var(--text-muted)]">{recommendation.reason}</p>
               )}

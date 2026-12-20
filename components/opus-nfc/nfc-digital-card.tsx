@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-import { motion } from "framer-motion"
 import { BookOpen, CalendarCheck, Instagram, MessageCircle, Star, Wifi } from "lucide-react"
 import { Dish, type DishKind } from "./nfc-dishes"
 
@@ -75,11 +74,10 @@ export function DigitalCard({
             const classes =
               "flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.07] px-1.5 py-2 text-left"
             return (
-              <motion.div
+              <div
                 key={action.id}
-                initial={false}
-                animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 10, scale: shown ? 1 : 0.92 }}
-                transition={{ duration: 0.35 }}
+                className="transition-[opacity,translate,scale] duration-300"
+                style={{ opacity: shown ? 1 : 0, translate: shown ? "0 0" : "0 10px", scale: shown ? "1" : "0.92" }}
               >
                 {onSelect ? (
                   <button
@@ -92,7 +90,7 @@ export function DigitalCard({
                 ) : (
                   <div className={classes}>{content}</div>
                 )}
-              </motion.div>
+              </div>
             )
           })}
         </div>

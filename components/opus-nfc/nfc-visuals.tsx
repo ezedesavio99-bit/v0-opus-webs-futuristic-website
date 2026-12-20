@@ -1,8 +1,7 @@
 "use client"
 
 import type React from "react"
-import { AnimatePresence, motion } from "framer-motion"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Nfc, Smartphone, Star, Check, MapPin } from "lucide-react"
 
 /** Countertop NFC sign: portrait acrylic panel on a small stand, with its QR. */
@@ -114,20 +113,14 @@ export function QrArt({ className = "" }: { className?: string }) {
 export function NfcWaves({ active, className = "" }: { active: boolean; className?: string }) {
   return (
     <div className={`pointer-events-none absolute flex items-center justify-center ${className}`} aria-hidden>
-      <AnimatePresence>
-        {active &&
-          [0, 1, 2].map((i) => (
-            <motion.span
-              key={i}
-              className="absolute rounded-full border-2"
-              style={{ borderColor: "var(--wave, rgba(196,161,239,0.7))", width: 40, height: 40 }}
-              initial={{ scale: 0.4, opacity: 0.9 }}
-              animate={{ scale: 3.4, opacity: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.5, delay: i * 0.3, ease: "easeOut", repeat: Infinity }}
-            />
-          ))}
-      </AnimatePresence>
+      {active &&
+        [0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="animate-nfc-wave absolute rounded-full border-2"
+            style={{ borderColor: "var(--wave, rgba(196,161,239,0.7))", width: 40, height: 40, animationDelay: `${i * 0.3}s` }}
+          />
+        ))}
     </div>
   )
 }
@@ -181,11 +174,9 @@ export function IdleScreen() {
 export function LoadingScreen() {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white">
-      <motion.div
-        className="w-9 h-9 rounded-full border-2 border-[var(--gray-200)]"
+      <div
+        className="w-9 h-9 animate-spin rounded-full border-2 border-[var(--gray-200)]"
         style={{ borderTopColor: "var(--accent)" }}
-        animate={{ rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
       />
       <p className="text-[10px] text-[var(--text-muted)]">Abriendo tu Digital Card…</p>
     </div>
@@ -271,6 +262,18 @@ export function usePhaseSequence(durations: number[], start: boolean, reduced: b
   return phase
 }
 
+/** True while the element is on screen (shrunk by `margin`). */
+export function useOnScreen(ref: React.RefObject<Element | null>, margin = "0px") {
+  const [onScreen, setOnScreen] = useState(false)
+  useEffect(() => {
+    if (!ref.current) return
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: margin })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [ref, margin])
+  return onScreen
+}
+
 /** Fade-and-rise on scroll. */
 export function Reveal({
   children,
@@ -281,16 +284,25 @@ export function Reveal({
   className?: string
   delay?: number
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const onScreen = useOnScreen(ref, "-60px")
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    if (onScreen) setSeen(true)
+  }, [onScreen])
+
   return (
-    <motion.div
+    <div
+      ref={ref}
       className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      style={{
+        opacity: seen ? 1 : 0,
+        translate: seen ? "0 0" : "0 24px",
+        transition: `opacity 0.6s ${delay}s cubic-bezier(0.22,1,0.36,1), translate 0.6s ${delay}s cubic-bezier(0.22,1,0.36,1)`,
+      }}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }
 

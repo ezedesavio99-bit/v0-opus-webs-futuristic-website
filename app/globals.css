@@ -187,6 +187,38 @@
   animation: breathe 4s ease-in-out infinite;
 }
 
+/* Opus NFC / Connect: CSS only, so they run off the main thread. */
+@keyframes nfc-wave {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide-from, 48px));
+  }
+}
+.animate-nfc-wave {
+  animation: nfc-wave 1.5s ease-out infinite both;
+}
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+.animate-slide-in {
+  animation: slide-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* ============================================================
    Surfaces
    ============================================================ */

@@ -1,8 +1,8 @@
 "use client"
 
+import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion"
 import { Nfc } from "lucide-react"
 import { analyze, isComplete, keepValid, recommend, resolvePack, toScreens } from "@/lib/opus-connect/engine"
 import type { Answers, ConnectConfig, Pack, Selection } from "@/lib/opus-connect/schema"
@@ -13,12 +13,6 @@ import { newId, sessionId, startPixel, track } from "./tracking"
 
 const STORAGE_KEY = "opus-connect-quiz"
 const RESULT_HASH = "#propuesta"
-
-const slide: Variants = {
-  enter: (direction: number) => ({ opacity: 0, x: direction * 48 }),
-  center: { opacity: 1, x: 0 },
-  exit: (direction: number) => ({ opacity: 0, x: direction * -48 }),
-}
 
 type Saved = { id: string; answers: Answers }
 
@@ -41,7 +35,8 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
 
   /** -1 = demo · 0..total-1 = questions · total = proposal */
   const [step, setStep] = useState(-1)
-  const [direction, setDirection] = useState(1)
+  /** 0 on first load, so the first screen paints without an entrance animation. */
+  const [direction, setDirection] = useState(0)
   const [answers, setAnswers] = useState<Answers>({})
   /** null = the recommended pack. */
   const [picked, setPicked] = useState<Selection | null>(null)
@@ -103,6 +98,8 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
     const hash = next < 0 ? "" : next === total ? RESULT_HASH : `#paso-${next + 1}`
     const url = window.location.pathname + window.location.search + hash
     const depth = window.history.state?.connectDepth ?? 0
+    // The next screen starts at the top, even when leaving from the video section.
+    window.scrollTo({ top: 0, behavior: "instant" })
     if (replace) window.history.replaceState({ connectDepth: depth }, "", url)
     else window.history.pushState({ connectDepth: depth + 1 }, "", url)
     show(next)
@@ -153,7 +150,6 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
   const inQuiz = step >= 0 && step < total
 
   return (
-    <MotionConfig reducedMotion="user">
       <main className="connect-theme relative flex min-h-dvh flex-col overflow-x-clip bg-white">
         <div
           aria-hidden
@@ -198,17 +194,11 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
           )}
         </header>
 
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
-          <motion.div
-            key={step}
-            custom={direction}
-            variants={slide}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex flex-1 flex-col"
-          >
+        <div
+          key={step}
+          className={`relative flex flex-1 flex-col ${direction ? "animate-slide-in" : ""}`}
+          style={{ "--slide-from": `${direction * 48}px` } as React.CSSProperties}
+        >
             {step < 0 ? (
               <ConnectHero
                 content={config.content}
@@ -247,9 +237,7 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
                 }}
               />
             )}
-          </motion.div>
-        </AnimatePresence>
+        </div>
       </main>
-    </MotionConfig>
   )
 }

@@ -1,24 +1,27 @@
 "use client"
 
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
 import { ArrowRight, Check, Play } from "lucide-react"
 import type { Content } from "@/lib/opus-connect/schema"
 import { Dish } from "../opus-nfc/nfc-dishes"
 import { DigitalCard, cardActions } from "../opus-nfc/nfc-digital-card"
-import { IdleScreen, LoadingScreen, NfcSign, Phone, usePhaseSequence } from "../opus-nfc/nfc-visuals"
+import { IdleScreen, LoadingScreen, NfcSign, Phone, useOnScreen, usePhaseSequence } from "../opus-nfc/nfc-visuals"
 import { primaryCta } from "./styles"
 
 /** The original Opus NFC scene: a phone approaches the sign and the Digital Card opens. */
 function NfcScene({ cover }: { cover: string | null }) {
   const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { margin: "-80px" })
-  const reduced = useReducedMotion()
+  const inView = useOnScreen(ref, "-80px")
+  const [reduced, setReduced] = useState(false)
   const [runId, setRunId] = useState(0)
   const [started, setStarted] = useState(false)
   // 0 apart · 1 approach · 2 detect · 3 loading · 4 card · 5..10 options
   const phase = usePhaseSequence([900, 1100, 1300, 800, 500, 260, 260, 260, 260, 260], started, reduced, runId)
   const finished = phase >= 10
+
+  useEffect(() => {
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  }, [])
 
   useEffect(() => {
     if (inView) setStarted(true)
@@ -69,86 +72,107 @@ function NfcScene({ cover }: { cover: string | null }) {
         </div>
       </div>
 
-      <AnimatePresence>
-        {phase >= 2 && phase < 5 && (
-          <motion.p
-            initial={{ opacity: 0, y: 10, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute left-2 top-4 z-20 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink)] shadow-xl"
-          >
-            <span className="w-4 h-4 rounded-full bg-[#22c55e] flex items-center justify-center">
-              <Check className="w-2.5 h-2.5 text-white" strokeWidth={3.5} />
-            </span>
-            NFC detectado
-          </motion.p>
-        )}
-      </AnimatePresence>
+      {phase >= 2 && phase < 5 && (
+        <p className="animate-fade-in absolute left-2 top-4 z-20 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink)] shadow-xl">
+          <span className="w-4 h-4 rounded-full bg-[#22c55e] flex items-center justify-center">
+            <Check className="w-2.5 h-2.5 text-white" strokeWidth={3.5} />
+          </span>
+          NFC detectado
+        </p>
+      )}
 
-      <motion.div
-        className="absolute right-0 top-0 z-10"
-        initial={false}
-        animate={
-          phase === 0
-            ? { x: 24, y: -6, rotate: 10 }
-            : phase < 4
-              ? { x: -34, y: 44, rotate: -12 }
-              : { x: -2, y: 4, rotate: -2 }
-        }
-        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+      <div
+        className="absolute right-0 top-0 z-10 will-change-transform"
+        style={{
+          transform:
+            phase === 0
+              ? "translate(24px, -6px) rotate(10deg)"
+              : phase < 4
+                ? "translate(-34px, 44px) rotate(-12deg)"
+                : "translate(-2px, 4px) rotate(-2deg)",
+          transition: "transform 1s cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
       >
         <Phone className="scale-[0.82] origin-top-right sm:scale-100">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={screen}
-              initial={{ opacity: 0, scale: screen === "card" ? 0.94 : 1 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="absolute inset-0"
-            >
-              {screen === "idle" ? (
-                <IdleScreen />
-              ) : screen === "loading" ? (
-                <LoadingScreen />
-              ) : (
-                <DigitalCard brand="OPUS CONNECT" cover={cover} visible={reduced ? cardActions.length : phase - 4} />
-              )}
-            </motion.div>
-          </AnimatePresence>
+          {/* The card is laid out from the start, so showing it mid-animation costs only a fade. */}
+          <div
+            className="absolute inset-0 transition-opacity duration-300 [contain:strict]"
+            style={{ opacity: screen === "card" ? 1 : 0 }}
+          >
+            <DigitalCard brand="OPUS CONNECT" cover={cover} visible={reduced ? cardActions.length : phase - 4} />
+          </div>
+          {screen !== "card" && (
+            <div key={screen} className="animate-fade-in absolute inset-0 [contain:strict]">
+              {screen === "idle" ? <IdleScreen /> : <LoadingScreen />}
+            </div>
+          )}
         </Phone>
-      </motion.div>
+      </div>
     </div>
   )
 }
 
-/** Player address for YouTube and Vimeo links; null means a direct video file. */
-function embedUrl(url: string) {
+/** Player address and thumbnail for YouTube and Vimeo links; null means a direct video file. */
+function embedded(url: string) {
   const youtube = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{6,})/)
-  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}?rel=0&playsinline=1`
+  if (youtube)
+    return {
+      player: `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1&rel=0&playsinline=1`,
+      thumbnail: `https://i.ytimg.com/vi/${youtube[1]}/`,
+    }
   const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`
+  if (vimeo) return { player: `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1`, thumbnail: null }
   return null
 }
 
-/** Space for the sales video (VSL). It keeps its place while there is no link yet. */
+/**
+ * Space for the sales video (VSL). It keeps its place while there is no link yet.
+ * YouTube/Vimeo players are heavy, so they are downloaded only when the visitor presses play.
+ */
 function Video({ url, title }: { url: string; title: string }) {
+  const [playing, setPlaying] = useState(false)
   const className = "block w-full aspect-video rounded-2xl bg-[var(--ink)] shadow-premium"
+  const playIcon = (
+    <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-black/60 text-white">
+      <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden />
+    </span>
+  )
   if (!url) {
     return (
-      <div className={`${className} flex flex-col items-center justify-center gap-3 text-white`}>
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/15">
-          <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden />
-        </span>
+      <div className={`${className} flex flex-col items-center justify-center gap-3`}>
+        {playIcon}
         <p className="text-sm text-white/70">Video próximamente</p>
       </div>
     )
   }
-  const embed = embedUrl(url)
-  return embed ? (
-    <iframe src={embed} title={title} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className={className} />
-  ) : (
-    <video src={url} controls playsInline preload="metadata" className={className} />
+  const embed = embedded(url)
+  if (!embed) return <video src={url} controls playsInline preload="metadata" className={className} />
+  if (playing) {
+    return <iframe src={embed.player} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className={className} />
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setPlaying(true)}
+      aria-label={`Reproducir video: ${title}`}
+      className={`${className} group relative flex items-center justify-center overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent)]/40`}
+    >
+      {embed.thumbnail && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`${embed.thumbnail}maxresdefault.jpg`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          // Not every video has the large thumbnail.
+          onError={(e) => {
+            if (!e.currentTarget.src.endsWith("hqdefault.jpg")) e.currentTarget.src = `${embed.thumbnail}hqdefault.jpg`
+          }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      <span className="relative transition-transform group-hover:scale-110">{playIcon}</span>
+    </button>
   )
 }
 
@@ -188,7 +212,7 @@ export function ConnectHero({ content, onStart }: { content: Content; onStart: (
         {content.videoTitle}
       </h2>
       <div className="mt-6 sm:mt-8">
-        <Video url={content.videoUrl} title={content.videoTitle} />
+        <Video key={content.videoUrl} url={content.videoUrl} title={content.videoTitle} />
       </div>
       <button type="button" onClick={onStart} className={`${primaryCta} mt-8 w-full sm:w-auto`}>
         {content.heroCta}
