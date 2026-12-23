@@ -38,7 +38,11 @@ export const faqs: { question: string; answer: string }[] = [
   {
     question: "¿Se pueden gestionar reservas?",
     answer:
-      "Podemos enlazar tu sistema de reservas actual para que se acceda desde NFC o QR. Si necesitás un sistema nuevo, se evalúa como un desarrollo adicional.",
+      "Sí, las reservas online vienen incluidas, sin cotizar aparte. Si ya tenés un sistema de reservas, lo enlazamos para que se acceda desde NFC o QR.",
+  },
+  {
+    question: "¿El sistema administrativo tiene costo?",
+    answer: "No. El panel para administrar tu información viene incluido, sin costo extra ni mantenimiento.",
   },
   {
     question: "¿Cómo funciona el acceso a reseñas?",

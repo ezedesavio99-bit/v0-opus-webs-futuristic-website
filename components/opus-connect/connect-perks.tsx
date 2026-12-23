@@ -1,11 +1,12 @@
-import { Banknote, Truck } from "lucide-react"
+import { Banknote, LayoutDashboard, Truck } from "lucide-react"
 
 const perks = [
   { icon: Truck, title: "Envío gratis", text: "Te lo llevamos sin costo." },
   { icon: Banknote, title: "Abonás en la puerta", text: "Pagás cuando lo recibís." },
+  { icon: LayoutDashboard, title: "Sistema administrativo incluido", text: "Sin costo extra ni mantenimiento." },
 ]
 
-/** Free shipping and cash on delivery, so nobody has to ask before writing. */
+/** Free shipping, cash on delivery and the included admin panel, so nobody has to ask before writing. */
 export function ConnectPerks({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
   const dark = tone === "dark"
   return (
@@ -15,7 +16,7 @@ export function ConnectPerks({ tone = "light", className = "" }: { tone?: "light
       } ${className}`}
     >
       {perks.map(({ icon: Icon, title, text }) => (
-        <li key={title} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${dark ? "bg-white/[0.06]" : "bg-white"}`}>
+        <li key={title} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 last:col-span-2 ${dark ? "bg-white/[0.06]" : "bg-white"}`}>
           <span
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
               dark ? "bg-emerald-400/15 text-emerald-300" : "bg-emerald-100 text-emerald-700"

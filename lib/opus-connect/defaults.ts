@@ -20,8 +20,7 @@ const features: Feature[] = [
     description: "Permití que tus clientes seleccionen día, horario y cantidad de personas para reservar online.",
     reason: "Tus clientes piden su mesa sin esperar que alguien responda un mensaje.",
     ownedText: "Ya tomás reservas online: sumamos el acceso directo desde el cartel.",
-    // The previous landing's FAQ states that a new booking system is an additional development.
-    availability: "addon",
+    availability: "included",
     byDefault: true,
   },
   {
@@ -68,7 +67,7 @@ const features: Feature[] = [
     id: "panel",
     label: "Panel de administración",
     icon: "panel",
-    description: "Gestioná la información digital de tu negocio desde un solo lugar.",
+    description: "Viene incluido, sin costo extra ni mantenimiento: gestioná la información digital de tu negocio desde un solo lugar.",
     reason: "Actualizás tu información digital por tu cuenta, desde un solo lugar.",
     ownedText: "Ya administrás tu información digital: la conectamos con el cartel.",
     availability: "included",
