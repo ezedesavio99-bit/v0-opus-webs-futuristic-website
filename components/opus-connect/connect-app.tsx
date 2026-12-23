@@ -202,7 +202,6 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
             {step < 0 ? (
               <ConnectHero
                 content={config.content}
-                features={config.features}
                 onStart={() => {
                   track("QuizStart")
                   go(0)

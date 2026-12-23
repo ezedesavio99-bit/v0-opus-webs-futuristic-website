@@ -26,7 +26,6 @@ const groups: { title: string; hint?: string; fields: FieldSpec[] }[] = [
       { key: "videoUrl", label: "Enlace del video", hint: "YouTube, Vimeo o un archivo .mp4. Vacío = queda el espacio reservado." },
       { key: "heroCta", label: "Botón principal (debajo del video)" },
       { key: "heroNote", label: "Texto debajo del botón" },
-      { key: "featuresTitle", label: "Título de la lista de funciones", long: true },
     ],
   },
   {

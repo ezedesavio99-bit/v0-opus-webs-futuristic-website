@@ -3,11 +3,10 @@
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { ArrowDown, ArrowRight, Check, Play } from "lucide-react"
-import type { Content, Feature } from "@/lib/opus-connect/schema"
+import type { Content } from "@/lib/opus-connect/schema"
 import { Dish } from "../opus-nfc/nfc-dishes"
 import { DigitalCard, cardActions } from "../opus-nfc/nfc-digital-card"
 import { IdleScreen, LoadingScreen, NfcSign, Phone, useOnScreen, usePhaseSequence } from "../opus-nfc/nfc-visuals"
-import { ConnectIcon } from "./connect-icons"
 import { ConnectPerks } from "./connect-perks"
 import { primaryCta } from "./styles"
 
@@ -195,12 +194,11 @@ function CueArrow() {
 
 const nextSteps = ["Respondés unas preguntas sobre tu negocio", "Ves el pack recomendado y su precio", "Nos enviás la propuesta por WhatsApp"]
 
-export function ConnectHero({ content, features, onStart }: { content: Content; features: Feature[]; onStart: () => void }) {
+export function ConnectHero({ content, onStart }: { content: Content; onStart: () => void }) {
   const videoRef = useRef<HTMLElement>(null)
   const [playing, setPlaying] = useState(false)
   // The words after the first comma carry the promise: they get the brand colour.
   const comma = content.heroTitle.indexOf(",") + 1
-  const offered = features.filter((f) => f.availability !== "hidden")
 
   const watch = () => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -295,33 +293,6 @@ export function ConnectHero({ content, features, onStart }: { content: Content; 
           </ol>
         </div>
       </section>
-
-      {offered.length > 0 && (
-        <section aria-labelledby="features-title" className="bg-white">
-          <div className="container mx-auto grid max-w-6xl gap-x-16 gap-y-6 px-5 py-14 sm:py-24 lg:grid-cols-[0.8fr_1.2fr]">
-            <h2
-              id="features-title"
-              className="font-display font-bold text-[28px] sm:text-5xl text-[var(--ink)] leading-[1.06] tracking-[-0.025em] text-balance lg:sticky lg:top-12 lg:self-start"
-            >
-              {content.featuresTitle}
-            </h2>
-            <ul className="divide-y divide-[var(--border-light)]">
-              {offered.map((f) => (
-                <li key={f.id} className="flex gap-4 py-5 first:pt-1 sm:gap-6">
-                  <ConnectIcon name={f.icon} className="mt-0.5 h-6 w-6 shrink-0 text-[var(--accent)]" />
-                  <div>
-                    <h3 className="text-lg font-semibold leading-snug text-[var(--ink)]">
-                      {f.label}
-                      {f.availability === "addon" && <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">Se cotiza aparte</span>}
-                    </h3>
-                    <p className="mt-1 text-[15px] leading-relaxed text-[var(--text-muted)]">{f.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
     </>
   )
 }
