@@ -39,10 +39,10 @@ function coverage(units: number, tables: Analysis["tables"]) {
 const isIncluded = (feature: Feature, pack: Pack | null) =>
   feature.availability === "included" && !pack?.excludes.includes(feature.id)
 
-const PROMO_DISCOUNT = 0.4
+const PRICE_BEFORE = 1.4
 const PROMO_END = new Date(2027, 0, 29, 23, 59, 59).getTime()
 const SIGN_SIZE = "10 x 6 cm · Acrílico"
-const promoPrice = (price: number) => Math.round(price * (1 - PROMO_DISCOUNT))
+const priceBefore = (price: number) => Math.round(price * PRICE_BEFORE)
 
 function PromoCountdown() {
   const [left, setLeft] = useState<number | null>(null)
@@ -65,7 +65,7 @@ function PromoCountdown() {
   ] as const
   return (
     <div role="timer" className="mt-4 rounded-2xl bg-[var(--sky-soft)] p-3">
-      <p className="text-sm font-semibold text-[var(--ink)]">40% OFF por diciembre y enero · termina el 29 de enero</p>
+      <p className="text-sm font-semibold text-[var(--ink)]">Precios promo de diciembre y enero · terminan el 29 de enero</p>
       <div className="mt-2 flex gap-2">
         {units.map(([v, label]) => (
           <div key={label} className="min-w-[56px] rounded-xl bg-white px-2 py-1.5 text-center">
@@ -147,14 +147,14 @@ export function ConnectResult({
       {content.whatsappCta}
     </a>
   )
-  const promoActive = isRecommended && !!pack && pack.price !== null && Date.now() <= PROMO_END
+  const promoActive = !!pack && pack.price !== null && Date.now() <= PROMO_END
   const priceText = pack
     ? pack.price === null
       ? "A cotizar"
-      : formatPrice(promoActive ? promoPrice(pack.price) : pack.price)
+      : formatPrice(pack.price)
     : "Cotización a medida"
 
-  const each = eachBase != null && promoActive ? promoPrice(eachBase) : eachBase
+  const each = eachBase
 
   const optionCard = (selected: boolean, highlighted: boolean) =>
     `relative flex cursor-pointer flex-col rounded-2xl border-2 p-5 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent)]/25 ${
@@ -252,8 +252,8 @@ export function ConnectResult({
                   {pack ? (
                     <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
                       {promoActive && pack.price !== null && (
-                        <p className="font-display text-xl font-semibold text-[var(--text-muted)] line-through tabular-nums" aria-label={`Precio original ${formatPrice(pack.price)}`}>
-                          {formatPrice(pack.price)}
+                        <p className="font-display text-xl font-semibold text-[var(--text-muted)] line-through tabular-nums" aria-label={`Precio anterior ${formatPrice(priceBefore(pack.price))}`}>
+                          {formatPrice(priceBefore(pack.price))}
                         </p>
                       )}
                       <p data-testid="precio" className="font-display text-[40px] sm:text-5xl font-bold tracking-tight text-[var(--ink)] leading-none tabular-nums">
@@ -348,7 +348,7 @@ export function ConnectResult({
           {options.map(({ pack: p, role }) => {
             const selected = p.id === pack?.id
             const price = unitPrice(p)
-            const promo = role === "recommended" && p.price !== null && Date.now() <= PROMO_END
+            const promo = p.price !== null && Date.now() <= PROMO_END
             return (
               <label key={p.id} data-testid={`pack-${p.units}`} className={optionCard(selected, role === "recommended")}>
                 <input
@@ -364,13 +364,13 @@ export function ConnectResult({
                 </span>
                 <span className="mt-4 text-[15px] font-semibold text-[var(--ink)]">{unitsLabel(p.units)}</span>
                 {promo && p.price !== null && (
-                  <span className="text-sm text-[var(--text-muted)] line-through tabular-nums">{formatPrice(p.price)}</span>
+                  <span className="text-sm text-[var(--text-muted)] line-through tabular-nums">{formatPrice(priceBefore(p.price))}</span>
                 )}
                 <span className="font-display text-[28px] font-bold text-[var(--ink)] tabular-nums">
-                  {p.price === null ? "A cotizar" : formatPrice(promo ? promoPrice(p.price) : p.price)}
+                  {p.price === null ? "A cotizar" : formatPrice(p.price)}
                 </span>
-                {promo && <span className="text-xs font-semibold text-emerald-700">40% OFF · diciembre y enero</span>}
-                {price !== null && <span className="text-sm text-[var(--text-muted)]">{formatPrice(promo ? promoPrice(price) : price)} por unidad</span>}
+                {promo && <span className="text-xs font-semibold text-emerald-700">Promo diciembre y enero</span>}
+                {price !== null && <span className="text-sm text-[var(--text-muted)]">{formatPrice(price)} por unidad</span>}
                 <span className="text-xs text-[var(--text-muted)]">{SIGN_SIZE}</span>
                 <span className="mt-3 text-sm text-[var(--text-muted)]">{coverage(p.units, tables)}</span>
               </label>
