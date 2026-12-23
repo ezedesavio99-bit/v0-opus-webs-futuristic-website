@@ -164,7 +164,13 @@ const signs = (units: number, variant: Variant) => {
   return units === 1 ? `1 cartel ${kind}` : `${units} carteles ${kind}s`
 }
 
-export function buildMessage(config: ConnectConfig, analysis: Analysis, recommendation: Recommendation, selection: Selection) {
+export function buildMessage(
+  config: ConnectConfig,
+  analysis: Analysis,
+  recommendation: Recommendation,
+  selection: Selection,
+  promo?: { before: number; size: string },
+) {
   const pack = resolvePack(config.packs, selection)
   const asksBookings = config.questions.some((q) => q.active && activeOptions(q).some((o) => o.has.includes("reservas")))
   const offersBookings = config.features.some((f) => f.id === "reservas" && f.availability !== "hidden")
@@ -180,7 +186,11 @@ export function buildMessage(config: ConnectConfig, analysis: Analysis, recommen
   if (pack) {
     const isRecommended = pack.units === recommendation.recommended?.units
     proposal.push(`${isRecommended ? "Pack recomendado" : "Pack elegido"}: ${signs(pack.units, pack.variant)}.`)
-    proposal.push(pack.price === null ? "Precio: a cotizar." : `Precio: ${formatPrice(pack.price)}.`)
+    if (pack.price === null) proposal.push("Precio: a cotizar.")
+    else if (promo) {
+      proposal.push(`Precio promo diciembre y enero: ${formatPrice(pack.price)} (antes ${formatPrice(promo.before)}).`)
+      proposal.push(`Medida: ${promo.size}.`)
+    } else proposal.push(`Precio: ${formatPrice(pack.price)}.`)
   } else {
     const kind = selection.variant === "personalizado" ? "personalizados" : "genéricos"
     proposal.push(`Quiero una cotización personalizada de carteles ${kind}.`)

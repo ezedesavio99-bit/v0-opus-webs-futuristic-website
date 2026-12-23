@@ -163,3 +163,10 @@ test("validation rejects broken configuration", () => {
   assert.ok(!sectionSchemas.packs.safeParse([...config.packs, { ...first, id: "dup" }]).success)
   assert.ok(!sectionSchemas.content.safeParse({ ...config.content, videoUrl: "javascript:alert(1)" }).success)
 })
+
+test("promo message shows the promo price, the previous price and the size", () => {
+  const r = run(answersFor({ mesas: 30, carta: "pdf", goals: ["digitalizar-carta"] }))
+  const msg = buildMessage(config, r.analysis, r.rec, { units: 20, variant: "personalizado" }, { before: 560000, size: "10 x 6 cm · Acrílico" })
+  assert.match(msg, /Precio promo diciembre y enero: \$400\.000 \(antes \$560\.000\)\./)
+  assert.match(msg, /Medida: 10 x 6 cm · Acrílico\./)
+})

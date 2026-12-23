@@ -16,6 +16,7 @@ import type { ConnectConfig, Feature, Pack, Selection, Variant } from "@/lib/opu
 import { formatPrice, waLink } from "@/lib/opus-nfc/pricing"
 import { WhatsAppIcon } from "../whatsapp-icon"
 import { ConnectIcon } from "./connect-icons"
+import { PROMO_END, SIGN_SIZE, priceBefore, promoActive as isPromoOn } from "@/lib/opus-connect/promo"
 import { track } from "./tracking"
 import { whatsappCta } from "./styles"
 
@@ -39,10 +40,8 @@ function coverage(units: number, tables: Analysis["tables"]) {
 const isIncluded = (feature: Feature, pack: Pack | null) =>
   feature.availability === "included" && !pack?.excludes.includes(feature.id)
 
-const PRICE_BEFORE = 1.4
-const PROMO_END = new Date(2027, 0, 29, 23, 59, 59).getTime()
-const SIGN_SIZE = "10 x 6 cm · Acrílico"
-const priceBefore = (price: number) => Math.round(price * PRICE_BEFORE)
+// Poné acá la ruta de la foto real (por ejemplo "/opus-connect/cartel.jpg", guardada en /public).
+const RECOMMENDED_IMAGE = ""
 
 function PromoCountdown() {
   const [left, setLeft] = useState<number | null>(null)
@@ -91,11 +90,12 @@ function Mark({ selected }: { selected: boolean }) {
   )
 }
 
-function Tag({ children, tone }: { children: React.ReactNode; tone: "blue" | "gray" | "green" }) {
+function Tag({ children, tone }: { children: React.ReactNode; tone: "blue" | "gray" | "green" | "red" }) {
   const tones = {
     blue: "bg-[var(--accent)] text-white",
     gray: "bg-[var(--gray-100)] text-[var(--gray-600)]",
     green: "bg-emerald-50 text-emerald-800",
+    red: "bg-red-600 text-white",
   }
   return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>{children}</span>
 }
@@ -137,7 +137,11 @@ export function ConnectResult({
   const names = { negocio: business.noun }
   const needIds = new Set(analysis.needs.map((f) => f.id))
   const ownedIds = new Set(analysis.owned.map((f) => f.id))
-  const href = waLink(whatsapp, buildMessage(config, analysis, recommendation, selection))
+  const onPromo = !!pack && pack.price !== null && isPromoOn()
+  const href = waLink(
+    whatsapp,
+    buildMessage(config, analysis, recommendation, selection, onPromo && pack?.price != null ? { before: priceBefore(pack.price), size: SIGN_SIZE } : undefined),
+  )
   const rank = (f: Feature) => (needIds.has(f.id) ? 0 : ownedIds.has(f.id) ? 2 : 1)
   const modules = config.features.filter((f) => f.availability !== "hidden").sort((a, b) => rank(a) - rank(b))
 
@@ -147,7 +151,7 @@ export function ConnectResult({
       {content.whatsappCta}
     </a>
   )
-  const promoActive = !!pack && pack.price !== null && Date.now() <= PROMO_END
+  const promoActive = onPromo
   const priceText = pack
     ? pack.price === null
       ? "A cotizar"
@@ -247,12 +251,22 @@ export function ConnectResult({
             </div>
             <h2 className="mt-3 font-display text-xl sm:text-2xl font-bold text-[var(--ink)]">{pack ? pack.name : content.quoteTitle}</h2>
 
+            {isRecommended &&
+              (RECOMMENDED_IMAGE ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={RECOMMENDED_IMAGE} alt={`Cartel Opus Connect ${SIGN_SIZE}`} className="mt-4 w-full aspect-[4/3] rounded-2xl object-cover" />
+              ) : (
+                <div className="mt-4 flex aspect-[4/3] w-full items-center justify-center rounded-2xl border-2 border-dashed border-[var(--accent)]/30 bg-[var(--sky-soft)] text-sm text-[var(--text-muted)]">
+                  Espacio para la imagen del cartel
+                </div>
+              ))}
+
             <div aria-live="polite" className="mt-3">
                 <div key={pack?.id ?? "cotizacion"} className="animate-fade-in">
                   {pack ? (
                     <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
                       {promoActive && pack.price !== null && (
-                        <p className="font-display text-xl font-semibold text-[var(--text-muted)] line-through tabular-nums" aria-label={`Precio anterior ${formatPrice(priceBefore(pack.price))}`}>
+                        <p className="font-display text-xl font-semibold text-red-600 line-through decoration-red-600 decoration-2 tabular-nums" aria-label={`Precio anterior ${formatPrice(priceBefore(pack.price))}`}>
                           {formatPrice(priceBefore(pack.price))}
                         </p>
                       )}
@@ -276,6 +290,7 @@ export function ConnectResult({
                     <p className="text-base text-[var(--text-muted)]">{content.quoteText}</p>
                   )}
                 </div>
+              {promoActive && <div className="mt-2"><Tag tone="red">OFERTA · diciembre y enero</Tag></div>}
               {pack && <p className="mt-3 text-sm font-semibold text-[var(--ink)]">Medida: {SIGN_SIZE}</p>}
               {promoActive && <PromoCountdown />}
               {isRecommended && recommendation.reason && (
@@ -348,7 +363,7 @@ export function ConnectResult({
           {options.map(({ pack: p, role }) => {
             const selected = p.id === pack?.id
             const price = unitPrice(p)
-            const promo = p.price !== null && Date.now() <= PROMO_END
+            const promo = p.price !== null && isPromoOn()
             return (
               <label key={p.id} data-testid={`pack-${p.units}`} className={optionCard(selected, role === "recommended")}>
                 <input
@@ -364,12 +379,12 @@ export function ConnectResult({
                 </span>
                 <span className="mt-4 text-[15px] font-semibold text-[var(--ink)]">{unitsLabel(p.units)}</span>
                 {promo && p.price !== null && (
-                  <span className="text-sm text-[var(--text-muted)] line-through tabular-nums">{formatPrice(priceBefore(p.price))}</span>
+                  <span className="text-sm font-semibold text-red-600 line-through decoration-red-600 decoration-2 tabular-nums">{formatPrice(priceBefore(p.price))}</span>
                 )}
                 <span className="font-display text-[28px] font-bold text-[var(--ink)] tabular-nums">
                   {p.price === null ? "A cotizar" : formatPrice(p.price)}
                 </span>
-                {promo && <span className="text-xs font-semibold text-emerald-700">Promo diciembre y enero</span>}
+                {promo && <span className="self-start"><Tag tone="red">OFERTA · diciembre y enero</Tag></span>}
                 {price !== null && <span className="text-sm text-[var(--text-muted)]">{formatPrice(price)} por unidad</span>}
                 <span className="text-xs text-[var(--text-muted)]">{SIGN_SIZE}</span>
                 <span className="mt-3 text-sm text-[var(--text-muted)]">{coverage(p.units, tables)}</span>
