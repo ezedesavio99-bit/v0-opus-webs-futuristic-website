@@ -17,6 +17,7 @@ import { formatPrice, waLink } from "@/lib/opus-nfc/pricing"
 import { WhatsAppIcon } from "../whatsapp-icon"
 import { ConnectIcon } from "./connect-icons"
 import { PROMO_END, SIGN_SIZE, priceBefore, promoActive as isPromoOn } from "@/lib/opus-connect/promo"
+import { ConnectPerks } from "./connect-perks"
 import { track } from "./tracking"
 import { whatsappCta } from "./styles"
 
@@ -40,8 +41,8 @@ function coverage(units: number, tables: Analysis["tables"]) {
 const isIncluded = (feature: Feature, pack: Pack | null) =>
   feature.availability === "included" && !pack?.excludes.includes(feature.id)
 
-// Poné acá la ruta de la foto real (por ejemplo "/opus-connect/cartel.jpg", guardada en /public).
-const RECOMMENDED_IMAGE = ""
+// Foto real del cartel, guardada en /public.
+const RECOMMENDED_IMAGE = "/opus-connect/cartel-recomendado.webp"
 
 function PromoCountdown() {
   const [left, setLeft] = useState<number | null>(null)
@@ -236,7 +237,7 @@ export function ConnectResult({
           </div>
 
           {/* Proposal */}
-          <div data-testid="propuesta" className="rounded-3xl border border-[var(--border-light)] bg-white p-5 sm:p-8 shadow-premium-hover">
+          <div data-testid="propuesta" className="relative rounded-[28px] border border-[var(--border-light)] bg-white p-5 sm:p-8 shadow-premium-hover ring-1 ring-[var(--accent)]/5">
             <div className="flex flex-wrap items-center gap-2">
               <Tag tone={isRecommended ? "blue" : "gray"}>{isRecommended ? "Recomendado para tu negocio" : "Tu selección"}</Tag>
               {!isRecommended && recommended && (
@@ -253,8 +254,18 @@ export function ConnectResult({
 
             {isRecommended &&
               (RECOMMENDED_IMAGE ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={RECOMMENDED_IMAGE} alt={`Cartel Opus Connect ${SIGN_SIZE}`} className="mt-4 w-full aspect-[4/3] rounded-2xl object-cover" />
+                <div className="relative mt-4 overflow-hidden rounded-2xl bg-[var(--gray-100)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={RECOMMENDED_IMAGE}
+                    alt={`Carteles Opus Connect de acrílico de ${SIGN_SIZE} sobre la mesa de un restaurante`}
+                    className="w-full aspect-[4/3] object-cover object-[center_65%]"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 bg-gradient-to-t from-black/60 to-transparent p-3 pt-10">
+                    <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[var(--ink)]">{SIGN_SIZE}</span>
+                    {promoActive && <Tag tone="red">OFERTA · diciembre y enero</Tag>}
+                  </div>
+                </div>
               ) : (
                 <div className="mt-4 flex aspect-[4/3] w-full items-center justify-center rounded-2xl border-2 border-dashed border-[var(--accent)]/30 bg-[var(--sky-soft)] text-sm text-[var(--text-muted)]">
                   Espacio para la imagen del cartel
@@ -290,7 +301,8 @@ export function ConnectResult({
                     <p className="text-base text-[var(--text-muted)]">{content.quoteText}</p>
                   )}
                 </div>
-              {promoActive && <div className="mt-2"><Tag tone="red">OFERTA · diciembre y enero</Tag></div>}
+              {promoActive && !isRecommended && <div className="mt-2"><Tag tone="red">OFERTA · diciembre y enero</Tag></div>}
+              {pack && <ConnectPerks className="mt-4" />}
               {pack && <p className="mt-3 text-sm font-semibold text-[var(--ink)]">Medida: {SIGN_SIZE}</p>}
               {promoActive && <PromoCountdown />}
               {isRecommended && recommendation.reason && (
@@ -453,6 +465,7 @@ export function ConnectResult({
           <span>{pack ? `${unitsLabel(pack.units)} · ${selection.variant === "personalizado" ? "Personalizado" : "Genérico"}` : "Tu propuesta"}</span>
           <strong className="text-base text-[var(--ink)] tabular-nums">{priceText}</strong>
         </p>
+        {pack && <p className="-mt-1 mb-2 text-xs font-semibold text-emerald-700">Envío gratis · Abonás en la puerta</p>}
         {whatsappButton("w-full !py-3.5 !px-4")}
       </div>
     </div>

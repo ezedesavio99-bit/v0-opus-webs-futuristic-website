@@ -183,10 +183,10 @@ export function ConnectApp({ config: initial, whatsapp }: { config: ConnectConfi
                 aria-valuemin={0}
                 aria-valuemax={total}
                 aria-valuenow={step + 1}
-                className="h-1.5 overflow-hidden rounded-full bg-[var(--accent-soft-strong)]"
+                className="h-2 overflow-hidden rounded-full bg-[var(--accent-soft-strong)] shadow-inner"
               >
                 <div
-                  className="h-full origin-left rounded-full bg-[var(--accent)] transition-transform duration-500"
+                  className="h-full origin-left rounded-full bg-gradient-to-r from-[var(--accent)] to-[#38bdf8] transition-transform duration-500"
                   style={{ transform: `scaleX(${(step + 1) / total})` }}
                 />
               </div>

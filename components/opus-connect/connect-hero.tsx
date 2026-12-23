@@ -8,6 +8,7 @@ import { Dish } from "../opus-nfc/nfc-dishes"
 import { DigitalCard, cardActions } from "../opus-nfc/nfc-digital-card"
 import { IdleScreen, LoadingScreen, NfcSign, Phone, useOnScreen, usePhaseSequence } from "../opus-nfc/nfc-visuals"
 import { ConnectIcon } from "./connect-icons"
+import { ConnectPerks } from "./connect-perks"
 import { primaryCta } from "./styles"
 
 /** The original Opus NFC scene: a phone approaches the sign and the Digital Card opens. */
@@ -276,6 +277,7 @@ export function ConnectHero({ content, features, onStart }: { content: Content; 
           <div className="mt-3 rounded-[24px] sm:rounded-[32px] border border-white/15 bg-white/[0.07] p-1.5 sm:p-2 shadow-[0_50px_100px_-30px_rgba(0,0,0,0.75)]">
             <Video url={content.videoUrl} title={content.videoTitle} playing={playing} onPlay={() => setPlaying(true)} />
           </div>
+          <ConnectPerks tone="dark" className="mx-auto mt-5 max-w-xl" />
 
           <button type="button" onClick={onStart} className={`${primaryCta} connect-pulse mt-10 sm:mt-12 w-full sm:w-auto sm:!px-10 sm:!py-5 sm:!text-lg`}>
             {content.heroCta}

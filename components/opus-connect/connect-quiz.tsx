@@ -52,9 +52,13 @@ function QuestionField({
   }
 
   const card = (selected: boolean) =>
-    `group relative flex cursor-pointer select-none rounded-2xl border-2 transition-[border-color,background-color,transform] active:scale-[0.985] has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent)]/25 ${
-      tiles ? "flex-col items-start gap-3 p-4 sm:p-5" : "items-center gap-3.5 px-4 py-3.5 sm:py-4"
-    } ${selected ? "border-[var(--accent)] bg-[var(--sky-soft)]" : "border-[var(--border-light)] bg-white hover:border-[var(--accent)]/40"}`
+    `group relative flex cursor-pointer select-none rounded-2xl border-2 transition-[border-color,background-color,box-shadow,transform] duration-200 active:scale-[0.985] has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--accent)]/25 ${
+      tiles ? "flex-col items-start gap-3 p-4 sm:p-5 min-h-[112px] sm:min-h-[128px]" : "items-center gap-3.5 px-4 py-3.5 sm:py-4"
+    } ${
+      selected
+        ? "border-[var(--accent)] bg-gradient-to-b from-[var(--sky-soft)] to-white shadow-[0_14px_32px_-18px_rgba(23,105,224,0.55)]"
+        : "border-[var(--border-light)] bg-white hover:-translate-y-0.5 hover:border-[var(--accent)]/40 hover:shadow-[0_14px_30px_-22px_rgba(11,29,58,0.5)]"
+    }`
 
   const mark = (selected: boolean) => (
     <span
@@ -175,7 +179,12 @@ export function ConnectQuiz({
         if (complete) onNext()
       }}
     >
-      <div className="container mx-auto max-w-3xl flex-1 px-5 pt-6 pb-8 sm:pt-12">
+      <div className="container mx-auto max-w-3xl flex-1 px-5 pt-6 pb-8 sm:pt-10">
+        <div className="sm:rounded-[32px] sm:border sm:border-[var(--border-light)] sm:bg-white/90 sm:p-10 sm:shadow-premium-hover sm:backdrop-blur">
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--sky-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--accent-hover)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
+          Armá tu propuesta
+        </p>
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -202,14 +211,16 @@ export function ConnectQuiz({
             </div>
           </div>
         ))}
+        </div>
       </div>
 
-      <div className="sticky bottom-0 z-20 border-t border-[var(--border-light)] bg-white pb-[env(safe-area-inset-bottom)]">
+      <div className="sticky bottom-0 z-20 border-t border-[var(--border-light)] bg-white/85 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
         <div className="container mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
           <button type="button" onClick={onBack} className={quietButton}>
             <ArrowLeft className="w-5 h-5" aria-hidden />
             {content.backLabel}
           </button>
+          <p className="hidden md:block text-xs font-semibold text-emerald-700">Envío gratis · Abonás en la puerta</p>
           <button type="submit" disabled={!complete} className={`${primaryCta} flex-1 sm:flex-none sm:min-w-[220px]`}>
             {isLast ? content.finishLabel : content.continueLabel}
             <ArrowRight className="w-5 h-5 shrink-0" aria-hidden />
